@@ -9,6 +9,7 @@ export const lasna = defineChain({
   name: 'Reactive Lasna',
   nativeCurrency: { name: 'REACT', symbol: 'REACT', decimals: 18 },
   rpcUrls: { default: { http: [process.env.LASNA_RPC ?? 'https://lasna-rpc.rnk.dev/'] } },
+  fees: { maxPriorityFeePerGas: 1_000_000_000n }, // Lasna rejects a zero tip
   blockExplorers: { default: { name: 'Reactscan', url: 'https://lasna.reactscan.net' } },
 });
 
