@@ -70,7 +70,7 @@ Paste the output back to Claude. It goes into the README and the DoraHacks form.
 
 ## 6. Record the demo video (under 3 minutes)
 
-Screen-record (QuickTime: File > New Screen Recording) while running `node demo.mjs drain 1`, then open the printed explorer links. The script for the narration is in `docs/VIDEO.md`.
+Screen-record (QuickTime: File > New Screen Recording) while running `node demo.mjs drain 1`, then open the printed explorer links.
 
 ## 7. Push
 

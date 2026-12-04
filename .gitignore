@@ -1,6 +1,29 @@
+# Foundry build output and broadcast logs (cache/ also holds forge's "sensitive values" files)
 out/
 cache/
 broadcast/
+
+# Dependencies
 node_modules/
+
+# Secrets: private keys live in scripts/.env and never leave this machine
 .env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Local-only deployment notes
 deployments/*.local.json
+
+# Planning and submission drafts (kept locally, not published)
+docs/SUBMISSION.md
+docs/VIDEO.md
+.audit/
+*.todo.md
+
+# OS and editor clutter, downloaded zips
+.DS_Store
+.vscode/
+.idea/
+*.zip
