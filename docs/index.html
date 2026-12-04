@@ -307,7 +307,7 @@ async function readAlarm() {
     const tripped = await client.lasna.readContract({ address: D.reactive, abi: abi.reactive, functionName: 'tripped', args: [PID] });
     el.dataset.state = tripped ? 'tripped' : 'armed';
     document.getElementById('alarmTitle').textContent = tripped ? 'Alarm tripped: the router is treated as compromised' : 'Armed: watching the canary and the router';
-    document.getElementById('alarmSub').textContent = tripped ? 'Approvals for this router have been revoked on both chains. The owner rearms after each demo run.' : 'A drained canary or an Upgraded event on either chain will trip it.';
+    document.getElementById('alarmSub').textContent = tripped ? 'The last trip revoked every enrolled approval on both chains. Approvals shown now may have been restored for the next demo run; the owner rearms between runs.' : 'A drained canary or an Upgraded event on either chain will trip it.';
   } catch {
     el.dataset.state = 'unknown';
     document.getElementById('alarmTitle').textContent = 'Lasna is not answering this browser';
