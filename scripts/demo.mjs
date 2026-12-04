@@ -24,7 +24,11 @@ async function ensureArmed() {
   const lasna = pub('lasna');
   if (!(await lasna.readContract({ address: d.reactive, abi: abi.reactive, functionName: 'tripped', args: [pid] }))) return;
   const owner = wallet('lasna', keys.deployer);
-  const hash = await owner.writeContract({ address: d.reactive, abi: abi.reactive, functionName: 'rearm', args: [pid] });
+  // Lasna rejects a zero priority tip, and some of its RPC upstreams estimate zero, so set fees explicitly.
+  const hash = await owner.writeContract({
+    address: d.reactive, abi: abi.reactive, functionName: 'rearm', args: [pid],
+    maxPriorityFeePerGas: 1_000_000_000n, maxFeePerGas: 300_000_000_000n,
+  });
   await lasna.waitForTransactionReceipt({ hash });
   console.log(`rearmed protocol ${pid}: ${link('lasna', 'tx', hash)}`);
 }

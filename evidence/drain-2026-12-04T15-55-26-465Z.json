@@ -1,0 +1,173 @@
+[
+  {
+    "run": 1,
+    "scenario": "drain",
+    "at": "2026-12-04T15:54:36.048Z",
+    "pollMs": 150,
+    "origin": {
+      "tx": "0xc918f312cc989020697688b6da39dd35b99fd6fb0c13671318dce26c788a8bee",
+      "url": "https://sepolia.basescan.org/tx/0xc918f312cc989020697688b6da39dd35b99fd6fb0c13671318dce26c788a8bee",
+      "block": 67388997,
+      "blockTimestamp": 1796399668
+    },
+    "reactive": {
+      "reactiveTx": "0x8f268dfd2a12bceb8b02134517f501f0720002b8616c31af66e903377ca7ce03",
+      "reactiveUrl": "https://lasna.reactscan.net/tx/0x8f268dfd2a12bceb8b02134517f501f0720002b8616c31af66e903377ca7ce03",
+      "reason": 1
+    },
+    "revokes": {
+      "base": {
+        "callbackTx": "0x791e5955282dca9d445b069ec065d961575e3105eab9378337165dbcf06a4519",
+        "callbackUrl": "https://sepolia.basescan.org/tx/0x791e5955282dca9d445b069ec065d961575e3105eab9378337165dbcf06a4519",
+        "revokedUsers": [
+          "0xf0B61fdAf56B993737319eff1953a214da2A9506",
+          "0x4785A4983f9e4c070C918d7BbD290bf16923EAeB"
+        ],
+        "wallclockMs": 498,
+        "blockTimestamp": 1796399668,
+        "blockSeconds": 0
+      },
+      "unichain": {
+        "callbackTx": "0x0d636df81801979066e6a693f611bacbe6a8d5dc842e67b218fd05a6c1002da6",
+        "callbackUrl": "https://sepolia.uniscan.xyz/tx/0x0d636df81801979066e6a693f611bacbe6a8d5dc842e67b218fd05a6c1002da6",
+        "revokedUsers": [
+          "0xf0B61fdAf56B993737319eff1953a214da2A9506",
+          "0x4785A4983f9e4c070C918d7BbD290bf16923EAeB"
+        ],
+        "wallclockMs": 3783,
+        "blockTimestamp": 1796399670,
+        "blockSeconds": 2
+      }
+    },
+    "attackerAttempts": [
+      {
+        "victim": "alice",
+        "chain": "base",
+        "tx": "0x3d920a32399aeb60652bbc651308bd6d4a92ead86583d32687362ba5ba7ffbcf",
+        "url": "https://sepolia.basescan.org/tx/0x3d920a32399aeb60652bbc651308bd6d4a92ead86583d32687362ba5ba7ffbcf",
+        "status": "reverted"
+      },
+      {
+        "victim": "bob",
+        "chain": "unichain",
+        "tx": "0xa217a69c2cba3aac0aaa041cc584c4c9ab73ca6281373338d20a36d54d56b615",
+        "url": "https://sepolia.uniscan.xyz/tx/0xa217a69c2cba3aac0aaa041cc584c4c9ab73ca6281373338d20a36d54d56b615",
+        "status": "reverted"
+      }
+    ]
+  },
+  {
+    "run": 2,
+    "scenario": "drain",
+    "at": "2026-12-04T15:55:02.011Z",
+    "pollMs": 150,
+    "origin": {
+      "tx": "0x67833a6f84d8cb4a83c7afc0ef999dd6b95127503660bddc15e48d5c8b5ac42d",
+      "url": "https://sepolia.basescan.org/tx/0x67833a6f84d8cb4a83c7afc0ef999dd6b95127503660bddc15e48d5c8b5ac42d",
+      "block": 67389126,
+      "blockTimestamp": 1796399694
+    },
+    "reactive": {
+      "reactiveTx": "0x131c3e0810989ced092266af39d590dbe72c9b931a0af07ce57f197810891752",
+      "reactiveUrl": "https://lasna.reactscan.net/tx/0x131c3e0810989ced092266af39d590dbe72c9b931a0af07ce57f197810891752",
+      "reason": 1
+    },
+    "revokes": {
+      "base": {
+        "callbackTx": "0x89bc1e74c7e9582fc01787bd346233e712f83ffea55493a066749f56ce9d41ed",
+        "callbackUrl": "https://sepolia.basescan.org/tx/0x89bc1e74c7e9582fc01787bd346233e712f83ffea55493a066749f56ce9d41ed",
+        "revokedUsers": [
+          "0xf0B61fdAf56B993737319eff1953a214da2A9506",
+          "0x4785A4983f9e4c070C918d7BbD290bf16923EAeB"
+        ],
+        "wallclockMs": 1338,
+        "blockTimestamp": 1796399695,
+        "blockSeconds": 1
+      },
+      "unichain": {
+        "callbackTx": "0x518c9d07b3843e2f503404a09ab8da3e74bd0ccb5920fa99c6cf5097905ba94a",
+        "callbackUrl": "https://sepolia.uniscan.xyz/tx/0x518c9d07b3843e2f503404a09ab8da3e74bd0ccb5920fa99c6cf5097905ba94a",
+        "revokedUsers": [
+          "0xf0B61fdAf56B993737319eff1953a214da2A9506",
+          "0x4785A4983f9e4c070C918d7BbD290bf16923EAeB"
+        ],
+        "wallclockMs": 4044,
+        "blockTimestamp": 1796399696,
+        "blockSeconds": 2
+      }
+    },
+    "attackerAttempts": [
+      {
+        "victim": "alice",
+        "chain": "base",
+        "tx": "0xca5613fc49b1a9198eb9f77b5527123c53a3b385d141210739dd239a517dd1b0",
+        "url": "https://sepolia.basescan.org/tx/0xca5613fc49b1a9198eb9f77b5527123c53a3b385d141210739dd239a517dd1b0",
+        "status": "reverted"
+      },
+      {
+        "victim": "bob",
+        "chain": "unichain",
+        "tx": "0xa9efc6fd6770bdd508764448d1fa7506f712f34b7ec3a8fad02b8dc93ca7fe57",
+        "url": "https://sepolia.uniscan.xyz/tx/0xa9efc6fd6770bdd508764448d1fa7506f712f34b7ec3a8fad02b8dc93ca7fe57",
+        "status": "reverted"
+      }
+    ]
+  },
+  {
+    "run": 3,
+    "scenario": "drain",
+    "at": "2026-12-04T15:55:26.465Z",
+    "pollMs": 150,
+    "origin": {
+      "tx": "0x276bb152cfee1dabe21011204262e30964c8451f58becfa3cf6d081beab63baa",
+      "url": "https://sepolia.basescan.org/tx/0x276bb152cfee1dabe21011204262e30964c8451f58becfa3cf6d081beab63baa",
+      "block": 67389249,
+      "blockTimestamp": 1796399718
+    },
+    "reactive": {
+      "reactiveTx": "0xb0328f3596d5682a907cd45677980a47d7201ec1729e24db9ee4bcdb8a34adac",
+      "reactiveUrl": "https://lasna.reactscan.net/tx/0xb0328f3596d5682a907cd45677980a47d7201ec1729e24db9ee4bcdb8a34adac",
+      "reason": 1
+    },
+    "revokes": {
+      "base": {
+        "callbackTx": "0x99dcb296db11a69596eadf529d64ef3163868ca92bce822ecbe54cdde0f643b6",
+        "callbackUrl": "https://sepolia.basescan.org/tx/0x99dcb296db11a69596eadf529d64ef3163868ca92bce822ecbe54cdde0f643b6",
+        "revokedUsers": [
+          "0xf0B61fdAf56B993737319eff1953a214da2A9506",
+          "0x4785A4983f9e4c070C918d7BbD290bf16923EAeB"
+        ],
+        "wallclockMs": 1304,
+        "blockTimestamp": 1796399720,
+        "blockSeconds": 2
+      },
+      "unichain": {
+        "callbackTx": "0x4ea4eedec2f42fe43f3ab1deca9f82393403f6d7b42dd8729d3b45b528fd1a92",
+        "callbackUrl": "https://sepolia.uniscan.xyz/tx/0x4ea4eedec2f42fe43f3ab1deca9f82393403f6d7b42dd8729d3b45b528fd1a92",
+        "revokedUsers": [
+          "0xf0B61fdAf56B993737319eff1953a214da2A9506",
+          "0x4785A4983f9e4c070C918d7BbD290bf16923EAeB"
+        ],
+        "wallclockMs": 3884,
+        "blockTimestamp": 1796399721,
+        "blockSeconds": 3
+      }
+    },
+    "attackerAttempts": [
+      {
+        "victim": "alice",
+        "chain": "base",
+        "tx": "0xbcc7226833bff0d296be98ef4cbf69b8b7536d5b2902daa56fa41a33b866c79c",
+        "url": "https://sepolia.basescan.org/tx/0xbcc7226833bff0d296be98ef4cbf69b8b7536d5b2902daa56fa41a33b866c79c",
+        "status": "reverted"
+      },
+      {
+        "victim": "bob",
+        "chain": "unichain",
+        "tx": "0xb52636060c0aae8cfef66d1d220b2450825b7807597891b4c00ca3e03e06207d",
+        "url": "https://sepolia.uniscan.xyz/tx/0xb52636060c0aae8cfef66d1d220b2450825b7807597891b4c00ca3e03e06207d",
+        "status": "reverted"
+      }
+    ]
+  }
+]

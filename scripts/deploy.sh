@@ -21,9 +21,13 @@ addr() { # addr <script file> <chain id> <contract name>
 }
 
 echo "== 1/3 CanaryReactive on Lasna"
-$FORGE script/DeployReactive.s.sol --rpc-url lasna
-export REACTIVE=$(addr DeployReactive.s.sol 5318007 CanaryReactive)
-echo "CanaryReactive $REACTIVE"
+if [ -n "${REACTIVE:-}" ]; then
+  echo "reusing CanaryReactive $REACTIVE (unset REACTIVE to deploy a new one)"
+else
+  $FORGE script/DeployReactive.s.sol --rpc-url lasna
+  export REACTIVE=$(addr DeployReactive.s.sol 5318007 CanaryReactive)
+  echo "CanaryReactive $REACTIVE"
+fi
 
 echo "== 2/3 hubs on Base Sepolia and Unichain Sepolia"
 $FORGE script/DeployHub.s.sol --rpc-url base_sepolia

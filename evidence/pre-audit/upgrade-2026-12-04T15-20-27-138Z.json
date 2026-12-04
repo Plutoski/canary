@@ -1,0 +1,59 @@
+[
+  {
+    "run": 1,
+    "scenario": "upgrade",
+    "at": "2026-12-04T15:20:27.128Z",
+    "pollMs": 150,
+    "origin": {
+      "tx": "0xdcef54e635994fcb6149dceba7775de3846006635cd16fb198b46c6bf733d156",
+      "url": "https://sepolia.basescan.org/tx/0xdcef54e635994fcb6149dceba7775de3846006635cd16fb198b46c6bf733d156",
+      "block": 67378744,
+      "blockTimestamp": 1796397617
+    },
+    "reactive": {
+      "reactiveTx": "0x7892850a898dd38c6803b50bbcc213be0e5a2d17dc59b67c799dfcd5131d54e7",
+      "reactiveUrl": "https://lasna.reactscan.net/tx/0x7892850a898dd38c6803b50bbcc213be0e5a2d17dc59b67c799dfcd5131d54e7",
+      "reason": 2
+    },
+    "revokes": {
+      "base": {
+        "callbackTx": "0x90e8b6788c1a2a2e4714361c8506662eed0d8f87bda1a3c256899bedc65b20b1",
+        "callbackUrl": "https://sepolia.basescan.org/tx/0x90e8b6788c1a2a2e4714361c8506662eed0d8f87bda1a3c256899bedc65b20b1",
+        "revokedUsers": [
+          "0xf0B61fdAf56B993737319eff1953a214da2A9506",
+          "0x4785A4983f9e4c070C918d7BbD290bf16923EAeB"
+        ],
+        "wallclockMs": 929,
+        "blockTimestamp": 1796397618,
+        "blockSeconds": 1
+      },
+      "unichain": {
+        "callbackTx": "0x0ca53ec29065b99c798cbb5d608d037e2caf94fbbc98b4e4436080f54804754d",
+        "callbackUrl": "https://sepolia.uniscan.xyz/tx/0x0ca53ec29065b99c798cbb5d608d037e2caf94fbbc98b4e4436080f54804754d",
+        "revokedUsers": [
+          "0xf0B61fdAf56B993737319eff1953a214da2A9506",
+          "0x4785A4983f9e4c070C918d7BbD290bf16923EAeB"
+        ],
+        "wallclockMs": 3244,
+        "blockTimestamp": 1796397619,
+        "blockSeconds": 2
+      }
+    },
+    "attackerAttempts": [
+      {
+        "victim": "alice",
+        "chain": "base",
+        "tx": "0x05e6918af7764e38474ec35208d927c317f4e03d078b303f9b885970f773c6fa",
+        "url": "https://sepolia.basescan.org/tx/0x05e6918af7764e38474ec35208d927c317f4e03d078b303f9b885970f773c6fa",
+        "status": "reverted"
+      },
+      {
+        "victim": "bob",
+        "chain": "unichain",
+        "tx": "0xd97c67b84c4ede57916fcda0ec8bdcc7d0b07b6b87e9ce7d350d47d8ae1d6eeb",
+        "url": "https://sepolia.uniscan.xyz/tx/0xd97c67b84c4ede57916fcda0ec8bdcc7d0b07b6b87e9ce7d350d47d8ae1d6eeb",
+        "status": "reverted"
+      }
+    ]
+  }
+]

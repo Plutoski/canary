@@ -178,14 +178,14 @@
 
   <section id="evidence">
     <h2>Recorded runs</h2>
-    <p>Four live runs on 4 December 2026. Latency is origin transaction to revoke, by block timestamp and by wall clock measured from one machine polling every 150 ms.</p>
+    <p>Four live runs of the audited contracts on 4 December 2026. Latency is origin transaction to revoke, by block timestamp and by wall clock measured from one machine polling every 150 ms.</p>
     <div class="table">
       <table>
         <thead><tr><th>Run</th><th>Origin</th><th>Lasna</th><th>Base revoke</th><th>Unichain revoke</th><th>Attacker's next drain</th></tr></thead>
         <tbody id="runs"></tbody>
       </table>
     </div>
-    <p class="fine">The Unichain wall-clock figure runs about 2 seconds above its block time in every run. That gap is the public RPC answering slowly, so block time is the fairer number there.</p>
+    <p class="fine">The Unichain wall-clock figure runs 1 to 2 seconds above its block time in every run. That gap is the public RPC answering slowly, so block time is the fairer number there.</p>
   </section>
 
   <footer>Built for the Reactive Omni Buildathon 2026, track Every Second Counts. Testnet demo: the router is a deliberately vulnerable model of the LI.FI bug. MIT licence.</footer>
@@ -196,10 +196,10 @@ import { createPublicClient, http, parseAbi, defineChain, formatUnits } from 'ht
 import { baseSepolia, unichainSepolia } from 'https://esm.sh/viem@2.31.0/chains';
 
 const D = {
-  reactive: '0x916e386908e65eaeaa64c8db90ca20b529be57e3',
+  reactive: '0x84ad765eD69a83C215eD6CFfd181fE22B6739271',
   canary: '0xb6B40568be0f65696a1eE7fE995CF0E999A243Ab',
-  base: { hub: '0x08e40d9ccaf4745349e98f6c04b9e258c4c11d47', token: '0x5a28a05f0cbc28e04724ee9ad34ec16971260e47', router: '0x75a5ccf891ffc31807d7616104ee9c43c6e14d7f' },
-  unichain: { hub: '0x916e386908e65eaeaa64c8db90ca20b529be57e3', token: '0x08e40d9ccaf4745349e98f6c04b9e258c4c11d47', router: '0x5a28a05f0cbc28e04724ee9ad34ec16971260e47' },
+  base: { hub: '0x1af4c7c7be386c028cb767331f06dc7ce88d5e01', token: '0x307408f2872315f47ee6cb7997d6baefe1cd5e92', router: '0x63529031f15b8743eab8655d15f19e45a23eb81a' },
+  unichain: { hub: '0x04816fcdc19c3c2fba28e622528b30ace93485a5', token: '0xb5d1b4c732d735aa7d5556fd256ff1965c1d1fdd', router: '0x39c80fd540232b382f1d6f492cc9e60e827150b1' },
 };
 const NAMES = { '0xf0b61fdaf56b993737319eff1953a214da2a9506': 'Alice', '0x4785a4983f9e4c070c918d7bbd290bf16923eaeb': 'Bob' };
 const EXPLORER = { base: 'https://sepolia.basescan.org', unichain: 'https://sepolia.uniscan.xyz', lasna: 'https://lasna.reactscan.net' };
@@ -308,10 +308,10 @@ tick();
 setInterval(tick, 2000);
 
 const R = [
-  ['Upgrade', '0xdcef54e635994fcb6149dceba7775de3846006635cd16fb198b46c6bf733d156', '0x7892850a898dd38c6803b50bbcc213be0e5a2d17dc59b67c799dfcd5131d54e7', '0x90e8b6788c1a2a2e4714361c8506662eed0d8f87bda1a3c256899bedc65b20b1', '1 s · 929 ms', '0x0ca53ec29065b99c798cbb5d608d037e2caf94fbbc98b4e4436080f54804754d', '2 s · 3244 ms', '0x05e6918af7764e38474ec35208d927c317f4e03d078b303f9b885970f773c6fa'],
-  ['Drain 1', '0x107154df71e94401bd72afdd9ead5908e4fdd6d3633613fb4502d3e70d7b6f68', '0x8a7d340fcd24365cde48c974da75c1890e94c616692c2bb7c453fb91d7a728d7', '0xc319fb17bb42b284cf629e1dba550d2728024caa4c1663da56292693fbf82648', '1 s · 1468 ms', '0x65ba2cb7566190da7d53bb2eaf64d36c006079ed65d9a988728f6c099b9cc34a', '2 s · 4137 ms', '0x8366070224a0029a725e39ff626c942d76b2bbae17b4f0f79358cba278f2d015'],
-  ['Drain 2', '0x89dddac3c157129d1dd6d7a6ec091b3dc827f51307a641aa538d8b02c50fc794', '0xaf5c7f122cc9503b923e718849e9f0faef0713bef6454d487d90e29b249f36d5', '0x566aa74c6f3dc5107ba5a199c5c6a1b9494dce65e7108db482bc4e58230d2539', '0 s · 924 ms', '0x3ecd5ef5033e46c32863c12137216e2fe1b44b9b000888a2e87502558fda4386', '1 s · 3129 ms', '0x53fa04a4acece40ef6a8a4014dbfc1ee262f55b7f6e7eb7a27ae5fac1aacff52'],
-  ['Drain 3', '0xc179246b48c1244620d05ccc8b3ba417f580cf49a5def56a8a22460458631eca', '0xec3e6b637400eb0a87796a2ce3eada231d6f8a9391851c587db6ceab0f1c238d', '0xbd40722f4fef950486afce827853f594d65206af6a820c8125bb0600c8c61df2', '0 s · 905 ms', '0x8d105c3a0bd56e113e9a535d26aaf915a8c70920717904f837d534176101a9ae', '1 s · 3160 ms', '0xed717404582859541d927763dbe020500e5c58bc84717b698cdffc3e5a1399ed'],
+  ['Upgrade', '0x49d02d53b2b2818d0e0af0782f6a0df6ea27f06bcaff987efc8187ac6f55ac0c', '0xdd9a57a8b19d94da35e4835168c6e0aec45ae52cd5653cc91f03b5816445f571', '0x5e4622014d27255cf3b1ed682fa6bb5ff4ec84f5f07e955f95160cb68bc16826', '2 s · 1357 ms', '0xe541edb4ddbf11369c50352437843acb566fbe33f98cebff91da1600e4082a83', '3 s · 4061 ms', '0x9d98e9f1c5904f47e018170cc67e1d01f75cd05689925756c327578bf3dc0610'],
+  ['Drain 1', '0xc918f312cc989020697688b6da39dd35b99fd6fb0c13671318dce26c788a8bee', '0x8f268dfd2a12bceb8b02134517f501f0720002b8616c31af66e903377ca7ce03', '0x791e5955282dca9d445b069ec065d961575e3105eab9378337165dbcf06a4519', '0 s · 498 ms', '0x0d636df81801979066e6a693f611bacbe6a8d5dc842e67b218fd05a6c1002da6', '2 s · 3783 ms', '0x3d920a32399aeb60652bbc651308bd6d4a92ead86583d32687362ba5ba7ffbcf'],
+  ['Drain 2', '0x67833a6f84d8cb4a83c7afc0ef999dd6b95127503660bddc15e48d5c8b5ac42d', '0x131c3e0810989ced092266af39d590dbe72c9b931a0af07ce57f197810891752', '0x89bc1e74c7e9582fc01787bd346233e712f83ffea55493a066749f56ce9d41ed', '1 s · 1338 ms', '0x518c9d07b3843e2f503404a09ab8da3e74bd0ccb5920fa99c6cf5097905ba94a', '2 s · 4044 ms', '0xca5613fc49b1a9198eb9f77b5527123c53a3b385d141210739dd239a517dd1b0'],
+  ['Drain 3', '0x276bb152cfee1dabe21011204262e30964c8451f58becfa3cf6d081beab63baa', '0xb0328f3596d5682a907cd45677980a47d7201ec1729e24db9ee4bcdb8a34adac', '0x99dcb296db11a69596eadf529d64ef3163868ca92bce822ecbe54cdde0f643b6', '2 s · 1304 ms', '0x4ea4eedec2f42fe43f3ab1deca9f82393403f6d7b42dd8729d3b45b528fd1a92', '3 s · 3884 ms', '0xbcc7226833bff0d296be98ef4cbf69b8b7536d5b2902daa56fa41a33b866c79c'],
 ];
 const tx = (chain, h) => `<a href="${EXPLORER[chain]}/tx/${h}">${short(h)}</a>`;
 document.getElementById('runs').innerHTML = R.map(([n, o, l, b, bt, u, ut, a]) =>

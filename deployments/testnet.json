@@ -1,7 +1,7 @@
 {
   "pid": 1,
-  "reactive": "0x916e386908e65eaeaa64c8db90ca20b529be57e3",
+  "reactive": "0x84ad765eD69a83C215eD6CFfd181fE22B6739271",
   "canary": "0xb6B40568be0f65696a1eE7fE995CF0E999A243Ab",
-  "base": { "hub": "0x08e40d9ccaf4745349e98f6c04b9e258c4c11d47", "token": "0x5a28a05f0cbc28e04724ee9ad34ec16971260e47", "router": "0x75a5ccf891ffc31807d7616104ee9c43c6e14d7f" },
-  "unichain": { "hub": "0x916e386908e65eaeaa64c8db90ca20b529be57e3", "token": "0x08e40d9ccaf4745349e98f6c04b9e258c4c11d47", "router": "0x5a28a05f0cbc28e04724ee9ad34ec16971260e47" }
+  "base": { "hub": "0x1af4c7c7be386c028cb767331f06dc7ce88d5e01", "token": "0x307408f2872315f47ee6cb7997d6baefe1cd5e92", "router": "0x63529031f15b8743eab8655d15f19e45a23eb81a" },
+  "unichain": { "hub": "0x04816fcdc19c3c2fba28e622528b30ace93485a5", "token": "0xb5d1b4c732d735aa7d5556fd256ff1965c1d1fdd", "router": "0x39c80fd540232b382f1d6f492cc9e60e827150b1" }
 }
