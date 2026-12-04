@@ -19,7 +19,7 @@ contract DeployHub is Script {
         else revert("unsupported chain");
 
         vm.startBroadcast();
-        CanaryHub hub = new CanaryHub{value: funding}(IPayable(proxy), reactive);
+        CanaryHub hub = new CanaryHub{value: funding}(IPayable(payable(proxy)), reactive);
         DemoToken token = new DemoToken();
         LeakyRouter router = new LeakyRouter();
         vm.stopBroadcast();

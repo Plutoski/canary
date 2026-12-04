@@ -109,7 +109,7 @@ contract CanaryTest is Test {
         vm.etch(PROXY, mock.code);
 
         reactive = new CanaryReactive{value: 1 ether}();
-        hub = new CanaryHub{value: 1 ether}(IPayable(PROXY), address(reactive));
+        hub = new CanaryHub{value: 1 ether}(IPayable(payable(PROXY)), address(reactive));
         shield = hub.SHIELD();
         token = new DemoToken();
         router = new LeakyRouter();
