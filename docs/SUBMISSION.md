@@ -8,11 +8,11 @@
 
 **Track:** Every Second Counts
 
-**GitHub:** https://github.com/plutoski/canary
+**GitHub:** https://github.com/Plutoski/canary
 
 **Demo video:** <YouTube link>
 
-**Live site:** <your Vercel URL>
+**Live site:** https://canary-two-ochre.vercel.app
 
 **Description:**
 

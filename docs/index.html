@@ -287,7 +287,10 @@ function logLine(html, cls = '') {
 async function readEvents(name) {
   const c = client[name], d = D[name];
   const head = await c.getBlockNumber();
-  const start = from[name] ?? (head > 1500n ? head - 1500n : 0n);
+  // Public RPCs cap eth_getLogs ranges: Base Sepolia at 200 blocks, Unichain Sepolia at 1000.
+  const span = name === 'base' ? 190n : 900n;
+  let start = from[name] ?? head - span;
+  if (head - start > span) start = head - span;
   const logs = await c.getContractEvents({ address: d.hub, abi: abi.hub, fromBlock: start, toBlock: head });
   from[name] = head + 1n;
   const label = name === 'base' ? 'Base Sepolia' : 'Unichain Sepolia';
