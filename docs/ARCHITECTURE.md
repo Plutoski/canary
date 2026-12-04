@@ -52,7 +52,8 @@ uint256 public constant MAX_PER_SPENDER = 50;
 
 - `enroll(token, spender)`: the caller must already be delegated to `SHIELD` (code == `0xef0100 ‖ SHIELD`). Idempotent.
 - `unenroll(token, spender)`: swap-and-pop.
-- `onTrip(address reactive, address spender, uint8 reason, uint256 originChainId, uint256 originTxHash, uint256 originBlock)`: `onlyServiceProvider` and `onlyCallbackSender(reactive)`. For each enrollment of `spender`: skip if the user is no longer delegated or the allowance is already zero, otherwise `try CanaryShield(user).revoke(token, spender)`. Emits `Tripped` once and `Revoked` or `RevokeFailed` per user.
+- `prune(spender, index)`: anyone may remove an entry whose user is no longer delegated to `SHIELD`.
+- `onTrip(address reactive, address spender, uint8 reason, uint256 originChainId, uint256 originTxHash, uint256 originBlock)`: `onlyServiceProvider` and `onlyCallbackSender(reactive)`. For each enrollment of `spender`: stop with `Truncated` if less than `GAS_PER_ENTRY` gas remains; skip if the user is no longer delegated, or if a gas-capped low-level `allowance()` read fails, returns short data or returns zero; otherwise `try CanaryShield(user).revoke{gas: REVOKE_GAS}(token, spender)`. Emits `Tripped` once and `Revoked` or `RevokeFailed` per user.
 - `coverDebt()`: settles debt to the callback proxy from the hub's ETH.
 
 The hub pays for callbacks in the destination chain's ETH. Users pay nothing after enrolling.
@@ -72,7 +73,7 @@ mapping(bytes32 => uint256) _watchPid;    // keccak256(chainId, emitter, topic0)
 `pid` is a protocol id, starting at 1. Zero means unknown.
 
 - Owner: `addTarget`, `addCanary` (subscribes to `Transfer` with `topic1 = canary`), `watchEvent` (subscribes to `topic0` on the spender), `rearm`, `setCallbackGasLimit`, `coverDebt`.
-- `react(log)`: `onlySystem`. Resolve the pid from the canary table first, then the watch table. Unknown logs return without reverting. If the protocol is already tripped, return. Otherwise mark it tripped, emit `Tripped`, and request one `onTrip` callback per target, with the origin chain, tx hash and block in the payload.
+- `react(log)`: `onlySystem`. A canary `Transfer` counts only if it moves a non-zero amount, because anyone can emit a zero-value transfer. Resolve the pid from the canary table first, then the watch table. Unknown logs return without reverting. If the protocol is already tripped, return. Otherwise mark it tripped, emit `Tripped`, and request one `onTrip` callback per target, with the origin chain, tx hash and block in the payload.
 
 Tripping once and returning on every later log is what makes a burst of drain transactions cost one set of callbacks, not one per drain.
 

@@ -20,6 +20,7 @@ contract CanaryHub is AbstractCallback {
     error NotDelegated();
     error SpenderFull();
     error NotAContract();
+    error StillShielded();
 
     event Enrolled(address indexed user, address indexed token, address indexed spender);
     event Unenrolled(address indexed user, address indexed token, address indexed spender);
@@ -28,6 +29,8 @@ contract CanaryHub is AbstractCallback {
     );
     event Revoked(address indexed user, address indexed token, address indexed spender, uint256 originTxHash);
     event RevokeFailed(address indexed user, address indexed token, address indexed spender);
+    /// @notice The loop stopped early to stay inside the callback's gas; entries from `nextIndex` were not processed.
+    event Truncated(address indexed spender, uint256 nextIndex);
 
     /// @notice Delegate code every enrolled EOA must point to. Created by this hub.
     CanaryShield public immutable SHIELD;
@@ -36,6 +39,8 @@ contract CanaryHub is AbstractCallback {
     /// @notice Gas caps per user, so one hostile token cannot starve the rest of the loop.
     uint256 public constant ALLOWANCE_GAS = 30_000;
     uint256 public constant REVOKE_GAS = 80_000;
+    /// @notice Gas an iteration may need in the worst case. Below this the loop stops instead of running dry.
+    uint256 public constant GAS_PER_ENTRY = ALLOWANCE_GAS + REVOKE_GAS + 25_000;
 
     mapping(address spender => Enrollment[]) private _enrolled;
     /// @dev key = keccak256(user, token, spender); value = position + 1 in `_enrolled[spender]`.
@@ -61,16 +66,14 @@ contract CanaryHub is AbstractCallback {
 
     /// @notice Remove msg.sender's enrollment. No-op if not enrolled.
     function unenroll(address token, address spender) external {
-        bytes32 k = _key(msg.sender, token, spender);
-        uint256 idx = _index[k];
-        if (idx == 0) return;
-        Enrollment[] storage list = _enrolled[spender];
-        Enrollment memory last = list[list.length - 1];
-        list[idx - 1] = last;
-        _index[_key(last.user, last.token, spender)] = idx;
-        list.pop();
-        delete _index[k];
-        emit Unenrolled(msg.sender, token, spender);
+        _remove(msg.sender, token, spender);
+    }
+
+    /// @notice Anyone can free a slot held by a user who is no longer delegated to SHIELD.
+    function prune(address spender, uint256 index) external {
+        Enrollment memory e = _enrolled[spender][index];
+        if (isShielded(e.user)) revert StillShielded();
+        _remove(e.user, e.token, spender);
     }
 
     /// @notice Callback from the Reactive contract: revoke every enrolled approval for `spender`.
@@ -88,11 +91,15 @@ contract CanaryHub is AbstractCallback {
         uint256 n = list.length;
         emit Tripped(spender, reason, originChainId, originTxHash, originBlock);
         for (uint256 i; i < n; ++i) {
+            if (gasleft() < GAS_PER_ENTRY) {
+                emit Truncated(spender, i);
+                break;
+            }
             Enrollment memory e = list[i];
             if (!isShielded(e.user)) continue;
-            try IERC20(e.token).allowance{gas: ALLOWANCE_GAS}(e.user, spender) returns (uint256 a) {
-                if (a == 0) continue;
-            } catch {}
+            // Skip unless the token answers allowance() with a full word above zero. A failing or short
+            // answer is not an ERC-20 we can safely zero (an ERC-721 shares approve's selector).
+            if (_allowance(e.token, e.user, spender) == 0) continue;
             try CanaryShield(payable(e.user)).revoke{gas: REVOKE_GAS}(e.token, spender) {
                 emit Revoked(e.user, e.token, spender, originTxHash);
             } catch {
@@ -122,6 +129,28 @@ contract CanaryHub is AbstractCallback {
     function isShielded(address user) public view returns (bool) {
         bytes memory c = user.code;
         return c.length == 23 && keccak256(c) == keccak256(abi.encodePacked(hex"ef0100", address(SHIELD)));
+    }
+
+    /// @dev Reads allowance with a gas cap, copying at most one word of return data. Returns 0 on any failure.
+    function _allowance(address token, address user, address spender) private view returns (uint256 a) {
+        bytes memory data = abi.encodeCall(IERC20.allowance, (user, spender));
+        assembly ("memory-safe") {
+            let ok := staticcall(ALLOWANCE_GAS, token, add(data, 32), mload(data), 0, 32)
+            if and(ok, gt(returndatasize(), 31)) { a := mload(0) }
+        }
+    }
+
+    function _remove(address user, address token, address spender) private {
+        bytes32 k = _key(user, token, spender);
+        uint256 idx = _index[k];
+        if (idx == 0) return;
+        Enrollment[] storage list = _enrolled[spender];
+        Enrollment memory last = list[list.length - 1];
+        list[idx - 1] = last;
+        _index[_key(last.user, last.token, spender)] = idx;
+        list.pop();
+        delete _index[k];
+        emit Unenrolled(user, token, spender);
     }
 
     function _key(address user, address token, address spender) private pure returns (bytes32) {

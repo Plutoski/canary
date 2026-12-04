@@ -83,6 +83,15 @@ contract GasBurnerToken {
     }
 }
 
+/// @dev allowance() succeeds but returns no data: Solidity try/catch would revert on decoding it.
+contract ShortReturnToken {
+    fallback() external {
+        assembly {
+            return(0, 0)
+        }
+    }
+}
+
 contract CanaryTest is Test {
     address constant SYS = 0x8888888888888888888888888888888888888888;
     address constant PROXY = address(0xB0B0B0B0);
@@ -381,6 +390,63 @@ contract CanaryTest is Test {
         (bool ok,) = address(hub).call{gas: cb.gasLimit}(p);
         assertTrue(ok);
         assertEq(token.allowance(userB, address(router)), 0);
+    }
+
+    function test_zeroValueCanaryTransferDoesNotTrip() public {
+        IReactive.LogRecord memory l = _drainLog();
+        l.data = abi.encode(uint256(0));
+        _react(l);
+        assertFalse(reactive.tripped(PID));
+        assertEq(_callbacks(), 0);
+        // the real thing still trips
+        _react(_drainLog());
+        assertTrue(reactive.tripped(PID));
+    }
+
+    function test_shortReturnTokenIsSkippedAndOthersRevoked() public {
+        ShortReturnToken junk = new ShortReturnToken();
+        vm.signAndAttachDelegation(address(shield), PK_A);
+        vm.prank(userA);
+        hub.enroll(address(junk), address(router));
+        _protect(PK_B);
+
+        _react(_drainLog());
+        assertTrue(_deliver(0, address(reactive)));
+        assertEq(token.allowance(userB, address(router)), 0);
+    }
+
+    function test_manyGasBurnersCannotRevertTheCallback() public {
+        _protect(PK_A); // honest user enrolled first
+        GasBurnerToken burner = new GasBurnerToken();
+        for (uint256 i; i < 20; ++i) {
+            uint256 pk = 0x1000 + i;
+            vm.signAndAttachDelegation(address(shield), pk);
+            vm.prank(vm.addr(pk));
+            hub.enroll(address(burner), address(router));
+        }
+
+        _react(_drainLog());
+        MockSystem.Cb memory cb = MockSystem(payable(SYS)).cbAt(0);
+        bytes memory p = cb.payload;
+        address r = address(reactive);
+        assembly {
+            mstore(add(p, 36), r)
+        }
+        vm.prank(PROXY);
+        (bool ok,) = address(hub).call{gas: cb.gasLimit}(p);
+        assertTrue(ok, "callback must not revert");
+        assertEq(token.allowance(userA, address(router)), 0);
+    }
+
+    function test_pruneFreesSlotOfUndelegatedUser() public {
+        _protect(PK_A);
+        _protect(PK_B);
+        vm.etch(userA, bytes(""));
+        hub.prune(address(router), 0);
+        assertFalse(hub.isEnrolled(userA, address(token), address(router)));
+        assertTrue(hub.isEnrolled(userB, address(token), address(router)));
+        vm.expectRevert(CanaryHub.StillShielded.selector);
+        hub.prune(address(router), 0);
     }
 
     // ---------- shield / enrollment ----------

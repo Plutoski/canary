@@ -18,7 +18,7 @@ Unlimited token approvals turn one bug in a router into a queue of victims. In J
 
 Canary is that revoke. It watches two alarms for a spender: a canary wallet (it holds tokens and an unlimited approval to the spender and never moves) losing funds, and the spender emitting Upgraded, DiamondCut or OwnershipTransferred. A Reactive contract on Lasna trips once and requests a callback on every chain where the spender lives. Each chain's CanaryHub then revokes every enrolled user's approval through their EIP-7702 delegation to CanaryShield, a stateless contract that can only call token.approve(spender, 0) from the user's own address.
 
-Live on Lasna, Base Sepolia and Unichain Sepolia: the revoke lands 0 to 1 s after the drain on Base (924 ms median wall clock) and 1 to 2 s on Unichain, and the attacker's next drain reverts on both chains. 22 Foundry tests. Canary moves no funds and needs no new approval. The worst it can do to a user is set one allowance to zero.
+Live on Lasna, Base Sepolia and Unichain Sepolia: the revoke lands 0 to 1 s after the drain on Base (924 ms median wall clock) and 1 to 2 s on Unichain, and the attacker's next drain reverts on both chains. 26 Foundry tests, including regressions for the three issues an independent review found and we fixed. Canary moves no funds and needs no new token approval, only one EIP-7702 delegation. The worst it can do to a user is set an ERC-20 allowance they enrolled to zero.
 
 ## Organizer questions
 

@@ -110,7 +110,8 @@ contract CanaryReactive is AbstractReactive {
         uint256 topics = _topicCount(log.opCode);
         uint256 pid;
         uint8 reason;
-        if (topics >= 2 && log.topic0 == TRANSFER_TOPIC) {
+        // A zero-value transfer can be emitted by anyone without an allowance, so it is not a drain.
+        if (topics >= 2 && log.topic0 == TRANSFER_TOPIC && _movedValue(log.data)) {
             pid = _canaryPid[keccak256(abi.encode(log.chainId, log.contractAddress, address(uint160(log.topic1))))];
             reason = CANARY_DRAINED;
         }
@@ -139,6 +140,10 @@ contract CanaryReactive is AbstractReactive {
                 })
             );
         }
+    }
+
+    function _movedValue(bytes calldata data) private pure returns (bool) {
+        return data.length >= 32 && uint256(bytes32(data[:32])) > 0;
     }
 
     /// @dev `opCode` is the topic count; also accepts the raw LOG0..LOG4 opcodes (0xa0..0xa4).

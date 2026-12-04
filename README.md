@@ -4,7 +4,7 @@
 
 Reactive Omni Buildathon 2026 · Track: **Every Second Counts** · Reactive Lasna + Base Sepolia + Unichain Sepolia · Testnet demo
 
-> **Live proof:** the attacker drains the canary on Base Sepolia ([`0x89dddac3…`](https://sepolia.basescan.org/tx/0x89dddac3c157129d1dd6d7a6ec091b3dc827f51307a641aa538d8b02c50fc794)) → Canary trips on Lasna ([`0xaf5c7f12…`](https://lasna.reactscan.net/tx/0xaf5c7f122cc9503b923e718849e9f0faef0713bef6454d487d90e29b249f36d5)) → both users' approvals are revoked on Base Sepolia in **924 ms** ([`0x566aa74c…`](https://sepolia.basescan.org/tx/0x566aa74c6f3dc5107ba5a199c5c6a1b9494dce65e7108db482bc4e58230d2539)) and on Unichain Sepolia within 1 s by block time ([`0x3ecd5ef5…`](https://sepolia.uniscan.xyz/tx/0x3ecd5ef5033e46c32863c12137216e2fe1b44b9b000888a2e87502558fda4386)) → the attacker's next drain reverts ([`0x53fa04a4…`](https://sepolia.basescan.org/tx/0x53fa04a4acece40ef6a8a4014dbfc1ee262f55b7f6e7eb7a27ae5fac1aacff52)). 22 Foundry tests pass. All four live runs: [Evidence](#evidence).
+> **Live proof:** the attacker drains the canary on Base Sepolia ([`0x89dddac3…`](https://sepolia.basescan.org/tx/0x89dddac3c157129d1dd6d7a6ec091b3dc827f51307a641aa538d8b02c50fc794)) → Canary trips on Lasna ([`0xaf5c7f12…`](https://lasna.reactscan.net/tx/0xaf5c7f122cc9503b923e718849e9f0faef0713bef6454d487d90e29b249f36d5)) → both users' approvals are revoked on Base Sepolia in **924 ms** ([`0x566aa74c…`](https://sepolia.basescan.org/tx/0x566aa74c6f3dc5107ba5a199c5c6a1b9494dce65e7108db482bc4e58230d2539)) and on Unichain Sepolia within 1 s by block time ([`0x3ecd5ef5…`](https://sepolia.uniscan.xyz/tx/0x3ecd5ef5033e46c32863c12137216e2fe1b44b9b000888a2e87502558fda4386)) → the attacker's next drain reverts ([`0x53fa04a4…`](https://sepolia.basescan.org/tx/0x53fa04a4acece40ef6a8a4014dbfc1ee262f55b7f6e7eb7a27ae5fac1aacff52)). 26 Foundry tests pass. All four live runs: [Evidence](#evidence).
 
 ## The problem
 
@@ -12,7 +12,7 @@ Unlimited approvals turn one bug in a spender into a queue of victims. In July 2
 
 The drain is sequential. Every victim after the first could have been saved by a revoke that landed in time. Nobody can revoke that fast by hand, and a keeper bot needs a hot key and a server that stays up.
 
-Other wallet guards in this buildathon assume *your* wallet is compromised and sweep your funds to safety. Canary handles the other case: the *protocol you trusted* is compromised, and your wallet is fine. It moves no funds and needs no new approval.
+Other wallet guards in this buildathon assume *your* wallet is compromised and sweep your funds to safety. Canary handles the other case: the *protocol you trusted* is compromised, and your wallet is fine. It moves no funds and needs no new token approval, only one EIP-7702 delegation per chain.
 
 ## How it works
 
@@ -37,8 +37,8 @@ CanaryHub   <------------ onTrip -------------
 **Three contracts**
 
 - [`CanaryReactive`](src/CanaryReactive.sol) (Lasna): subscribes to the alarms, trips each protocol once, and calls `requestCallbackV_1_0` for every chain where the spender lives. A burst of drain transactions costs one set of callbacks.
-- [`CanaryHub`](src/CanaryHub.sol) (each destination chain): accepts `onTrip` only from the Reactive callback proxy carrying the `CanaryReactive` address, then revokes every enrolled approval for the spender. Each user's call is gas-capped, so one hostile token cannot starve the loop.
-- [`CanaryShield`](src/CanaryShield.sol) (EIP-7702 delegate): the code each user's EOA points to. It can do exactly one thing, `token.approve(spender, 0)`, and only when its hub asks. It is stateless and holds nothing.
+- [`CanaryHub`](src/CanaryHub.sol) (each destination chain): accepts `onTrip` only from the Reactive callback proxy carrying the `CanaryReactive` address, then revokes every enrolled approval for the spender. Each user's call is gas-capped, a token that answers `allowance()` badly is skipped, and the loop stops before it can run out of gas, so junk enrollments cannot block the honest users listed before them.
+- [`CanaryShield`](src/CanaryShield.sol) (EIP-7702 delegate): the code each user's EOA points to. It can do exactly one thing, `token.approve(spender, 0)`, and only when its hub asks, for a (token, spender) pair the user enrolled. It is stateless and holds nothing.
 
 Design notes and the full trust model: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
@@ -103,11 +103,26 @@ Step by step, with fixes for common errors: [`docs/RUNBOOK.md`](docs/RUNBOOK.md)
 | Enrollment UI | Not built. The demo delegates and enrolls with a script, because most browser wallets do not yet let a dApp set a 7702 delegation to arbitrary code. |
 | Scale | One callback revokes up to 50 users per spender. Production would page across callbacks. |
 
+## Security review
+
+An independent review of the three contracts found three issues before submission, all fixed and covered by tests:
+
+| Finding | Fix | Test |
+| --- | --- | --- |
+| Anyone could trip the alarm with a zero-value `transferFrom` from the canary | Only a `Transfer` that moves value counts as a drain | `test_zeroValueCanaryTransferDoesNotTrip` |
+| A token whose `allowance()` returns short data made the whole revoke callback revert | `allowance()` is read with a capped low-level call; failures are skipped | `test_shortReturnTokenIsSkippedAndOthersRevoked` |
+| About 16 gas-burning enrollments could push the callback out of gas | The loop checks remaining gas and stops cleanly with a `Truncated` event | `test_manyGasBurnersCannotRevertTheCallback` |
+
+The second fix also means Canary never calls `approve` on a contract that is not an ERC-20, such as an ERC-721 whose `approve` shares the same selector.
+
 ## Limits, stated plainly
 
 - An attacker who drains one chosen wallet and skips the canary is not caught by the canary alarm. The code-change alarm still fires on the upgrade that shipped the bug.
 - A legitimate upgrade also trips the code-change alarm. Users re-approve.
-- Anyone can fill a spender's 50 enrollment slots with junk entries. Production needs paging and per-spender shards.
+- Anyone can fill a spender's 50 enrollment slots with junk entries. `prune` frees slots held by users who are no longer delegated, but production needs paging and per-spender shards.
+- After any trip, the protocol stays disarmed until the owner calls `rearm`. Production would rearm automatically once users re-approve.
+- Enrolling replaces any EIP-7702 delegation the wallet already had, such as a smart-account delegation.
+- ETH sent to a hub can only pay Reactive's callback fees. There is no withdraw.
 - The hub and the reactive contract must stay funded (ETH and lREACT). If they run dry, Reactive stops delivering until the debt is paid.
 
 ## Built during the event
