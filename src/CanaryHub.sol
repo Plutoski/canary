@@ -33,6 +33,9 @@ contract CanaryHub is AbstractCallback {
     CanaryShield public immutable SHIELD;
     /// @notice Caps one callback's loop. Production would page across callbacks.
     uint256 public constant MAX_PER_SPENDER = 50;
+    /// @notice Gas caps per user, so one hostile token cannot starve the rest of the loop.
+    uint256 public constant ALLOWANCE_GAS = 30_000;
+    uint256 public constant REVOKE_GAS = 80_000;
 
     mapping(address spender => Enrollment[]) private _enrolled;
     /// @dev key = keccak256(user, token, spender); value = position + 1 in `_enrolled[spender]`.
@@ -87,10 +90,10 @@ contract CanaryHub is AbstractCallback {
         for (uint256 i; i < n; ++i) {
             Enrollment memory e = list[i];
             if (!isShielded(e.user)) continue;
-            try IERC20(e.token).allowance(e.user, spender) returns (uint256 a) {
+            try IERC20(e.token).allowance{gas: ALLOWANCE_GAS}(e.user, spender) returns (uint256 a) {
                 if (a == 0) continue;
             } catch {}
-            try CanaryShield(payable(e.user)).revoke(e.token, spender) {
+            try CanaryShield(payable(e.user)).revoke{gas: REVOKE_GAS}(e.token, spender) {
                 emit Revoked(e.user, e.token, spender, originTxHash);
             } catch {
                 emit RevokeFailed(e.user, e.token, spender);

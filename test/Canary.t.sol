@@ -71,6 +71,18 @@ contract StubbornToken {
     }
 }
 
+/// @dev approve burns every unit of gas it is given; models a griefing enrollment.
+contract GasBurnerToken {
+    function allowance(address, address) external pure returns (uint256) {
+        return 1;
+    }
+
+    function approve(address, uint256) external pure returns (bool) {
+        while (true) {}
+        return true;
+    }
+}
+
 contract CanaryTest is Test {
     address constant SYS = 0x8888888888888888888888888888888888888888;
     address constant PROXY = address(0xB0B0B0B0);
@@ -348,6 +360,26 @@ contract CanaryTest is Test {
         vm.expectEmit(true, true, true, true, address(hub));
         emit CanaryHub.RevokeFailed(userA, address(bad), address(router));
         assertTrue(_deliver(0, address(reactive)));
+        assertEq(token.allowance(userB, address(router)), 0);
+    }
+
+    function test_gasBurningTokenCannotStarveLaterUsers() public {
+        GasBurnerToken burner = new GasBurnerToken();
+        vm.signAndAttachDelegation(address(shield), PK_A);
+        vm.prank(userA);
+        hub.enroll(address(burner), address(router));
+        _protect(PK_B);
+
+        _react(_drainLog());
+        MockSystem.Cb memory cb = MockSystem(payable(SYS)).cbAt(0);
+        bytes memory p = cb.payload;
+        address r = address(reactive);
+        assembly {
+            mstore(add(p, 36), r)
+        }
+        vm.prank(PROXY);
+        (bool ok,) = address(hub).call{gas: cb.gasLimit}(p);
+        assertTrue(ok);
         assertEq(token.allowance(userB, address(router)), 0);
     }
 
