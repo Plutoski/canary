@@ -4,7 +4,7 @@
 
 Reactive Omni Buildathon 2026 · Track: **Every Second Counts** · Reactive Lasna + Base Sepolia + Unichain Sepolia · Testnet demo
 
-> **Proof** (filled from the live run): origin drain on Base Sepolia → reactive transaction on Lasna → revoke callbacks on Base Sepolia and Unichain Sepolia → the attacker's next drain reverts. See [Evidence](#evidence).
+> **Live proof:** the attacker drains the canary on Base Sepolia ([`0x89dddac3…`](https://sepolia.basescan.org/tx/0x89dddac3c157129d1dd6d7a6ec091b3dc827f51307a641aa538d8b02c50fc794)) → Canary trips on Lasna ([`0xaf5c7f12…`](https://lasna.reactscan.net/tx/0xaf5c7f122cc9503b923e718849e9f0faef0713bef6454d487d90e29b249f36d5)) → both users' approvals are revoked on Base Sepolia in **924 ms** ([`0x566aa74c…`](https://sepolia.basescan.org/tx/0x566aa74c6f3dc5107ba5a199c5c6a1b9494dce65e7108db482bc4e58230d2539)) and on Unichain Sepolia within 1 s by block time ([`0x3ecd5ef5…`](https://sepolia.uniscan.xyz/tx/0x3ecd5ef5033e46c32863c12137216e2fe1b44b9b000888a2e87502558fda4386)) → the attacker's next drain reverts ([`0x53fa04a4…`](https://sepolia.basescan.org/tx/0x53fa04a4acece40ef6a8a4014dbfc1ee262f55b7f6e7eb7a27ae5fac1aacff52)). 22 Foundry tests pass. All four live runs: [Evidence](#evidence).
 
 ## The problem
 
@@ -48,21 +48,38 @@ The alarm fires on one chain and the revokes must land on others. No contract on
 
 ## Evidence
 
-_Filled from `node scripts/demo.mjs` runs. Every row links to an explorer._
+Four live runs on 4 December 2026. Each revoke callback revoked both enrolled users (alice and bob). Every follow-up drain by the attacker reverted.
 
-| Run | Origin (Base Sepolia) | Reactive (Lasna) | Revoke on Base Sepolia | Revoke on Unichain Sepolia | Attacker's next drain |
+| Run | Origin (Base Sepolia) | Reactive (Lasna) | Revoke on Base Sepolia · latency | Revoke on Unichain Sepolia · latency | Attacker's next drain (Base · Unichain) |
 | --- | --- | --- | --- | --- | --- |
-| pending | | | | | |
+| Upgrade (code changed) | [`0xdcef54…`](https://sepolia.basescan.org/tx/0xdcef54e635994fcb6149dceba7775de3846006635cd16fb198b46c6bf733d156) | [`0x789285…`](https://lasna.reactscan.net/tx/0x7892850a898dd38c6803b50bbcc213be0e5a2d17dc59b67c799dfcd5131d54e7) | [`0x90e8b6…`](https://sepolia.basescan.org/tx/0x90e8b6788c1a2a2e4714361c8506662eed0d8f87bda1a3c256899bedc65b20b1) 929 ms · 1 s | [`0x0ca53e…`](https://sepolia.uniscan.xyz/tx/0x0ca53ec29065b99c798cbb5d608d037e2caf94fbbc98b4e4436080f54804754d) 3244 ms · 2 s | [`0x05e691…`](https://sepolia.basescan.org/tx/0x05e6918af7764e38474ec35208d927c317f4e03d078b303f9b885970f773c6fa) reverted · [`0xd97c67…`](https://sepolia.uniscan.xyz/tx/0xd97c67b84c4ede57916fcda0ec8bdcc7d0b07b6b87e9ce7d350d47d8ae1d6eeb) reverted |
+| Drain 1 (canary) | [`0x107154…`](https://sepolia.basescan.org/tx/0x107154df71e94401bd72afdd9ead5908e4fdd6d3633613fb4502d3e70d7b6f68) | [`0x8a7d34…`](https://lasna.reactscan.net/tx/0x8a7d340fcd24365cde48c974da75c1890e94c616692c2bb7c453fb91d7a728d7) | [`0xc319fb…`](https://sepolia.basescan.org/tx/0xc319fb17bb42b284cf629e1dba550d2728024caa4c1663da56292693fbf82648) 1468 ms · 1 s | [`0x65ba2c…`](https://sepolia.uniscan.xyz/tx/0x65ba2cb7566190da7d53bb2eaf64d36c006079ed65d9a988728f6c099b9cc34a) 4137 ms · 2 s | [`0x836607…`](https://sepolia.basescan.org/tx/0x8366070224a0029a725e39ff626c942d76b2bbae17b4f0f79358cba278f2d015) reverted · [`0xb008ab…`](https://sepolia.uniscan.xyz/tx/0xb008abfab5108c973d2c36c600f4c89f216bdd420971152d0623bf84fc31f6e0) reverted |
+| Drain 2 (canary) | [`0x89ddda…`](https://sepolia.basescan.org/tx/0x89dddac3c157129d1dd6d7a6ec091b3dc827f51307a641aa538d8b02c50fc794) | [`0xaf5c7f…`](https://lasna.reactscan.net/tx/0xaf5c7f122cc9503b923e718849e9f0faef0713bef6454d487d90e29b249f36d5) | [`0x566aa7…`](https://sepolia.basescan.org/tx/0x566aa74c6f3dc5107ba5a199c5c6a1b9494dce65e7108db482bc4e58230d2539) 924 ms · 0 s | [`0x3ecd5e…`](https://sepolia.uniscan.xyz/tx/0x3ecd5ef5033e46c32863c12137216e2fe1b44b9b000888a2e87502558fda4386) 3129 ms · 1 s | [`0x53fa04…`](https://sepolia.basescan.org/tx/0x53fa04a4acece40ef6a8a4014dbfc1ee262f55b7f6e7eb7a27ae5fac1aacff52) reverted · [`0x03aaa7…`](https://sepolia.uniscan.xyz/tx/0x03aaa730c5cbb714e3cbb59b6a19eea6703eec55e03666e4447e9b3f6ff11968) reverted |
+| Drain 3 (canary) | [`0xc17924…`](https://sepolia.basescan.org/tx/0xc179246b48c1244620d05ccc8b3ba417f580cf49a5def56a8a22460458631eca) | [`0xec3e6b…`](https://lasna.reactscan.net/tx/0xec3e6b637400eb0a87796a2ce3eada231d6f8a9391851c587db6ceab0f1c238d) | [`0xbd4072…`](https://sepolia.basescan.org/tx/0xbd40722f4fef950486afce827853f594d65206af6a820c8125bb0600c8c61df2) 905 ms · 0 s | [`0x8d105c…`](https://sepolia.uniscan.xyz/tx/0x8d105c3a0bd56e113e9a535d26aaf915a8c70920717904f837d534176101a9ae) 3160 ms · 1 s | [`0xed7174…`](https://sepolia.basescan.org/tx/0xed717404582859541d927763dbe020500e5c58bc84717b698cdffc3e5a1399ed) reverted · [`0x6d98b9…`](https://sepolia.uniscan.xyz/tx/0x6d98b99a6ba7ae289191db58267ec8638a4f8bc7116718d9dd626763fe6005e9) reverted |
 
-**Measured latency:** pending. Measured as the time between this machine seeing the origin receipt and seeing the `Revoked` log, polling every 150 ms, plus the difference in block timestamps. Raw runs: [`evidence/`](evidence/).
+**Measured latency, origin to revoke**
+
+| | Base Sepolia (same chain as the attack) | Unichain Sepolia (cross-chain) |
+| --- | --- | --- |
+| By block timestamp | 0–1 s (0 s in 2 of 3 drains) | 1–2 s |
+| Wall clock, median of the 3 drains | 924 ms (range 905–1468) | 3160 ms (range 3129–4137) |
+
+How it was measured: [`scripts/demo.mjs`](scripts/demo.mjs) sends the origin transaction, notes when its receipt arrives, then polls both hubs every 150 ms for the `Revoked` log that carries the origin transaction hash. Wall clock is the time between those two sightings on one machine, so each figure carries up to 150 ms of polling noise. Block timestamps are whole seconds. The Unichain wall-clock figure runs about 2 s above its block-time figure in every run. That gap is the public Unichain RPC answering `eth_getLogs` slowly, not Canary, so the block-time figure is the fairer one. Raw runs: [`evidence/`](evidence/).
 
 ## Contracts
 
 | Contract | Network | Address |
 | --- | --- | --- |
-| CanaryReactive | Reactive Lasna (5318007) | pending |
-| CanaryHub | Base Sepolia (84532) | pending |
-| CanaryHub | Unichain Sepolia (1301) | pending |
+| CanaryReactive | Reactive Lasna (5318007) | [`0x916e386908e65eaeaa64c8db90ca20b529be57e3`](https://lasna.reactscan.net/address/0x916e386908e65eaeaa64c8db90ca20b529be57e3) |
+| CanaryHub | Base Sepolia (84532) | [`0x08e40d9ccaf4745349e98f6c04b9e258c4c11d47`](https://sepolia.basescan.org/address/0x08e40d9ccaf4745349e98f6c04b9e258c4c11d47) |
+| DemoToken (tUSD) | Base Sepolia | [`0x5a28a05f0cbc28e04724ee9ad34ec16971260e47`](https://sepolia.basescan.org/address/0x5a28a05f0cbc28e04724ee9ad34ec16971260e47) |
+| LeakyRouter | Base Sepolia | [`0x75a5ccf891ffc31807d7616104ee9c43c6e14d7f`](https://sepolia.basescan.org/address/0x75a5ccf891ffc31807d7616104ee9c43c6e14d7f) |
+| CanaryHub | Unichain Sepolia (1301) | [`0x916e386908e65eaeaa64c8db90ca20b529be57e3`](https://sepolia.uniscan.xyz/address/0x916e386908e65eaeaa64c8db90ca20b529be57e3) |
+| DemoToken (tUSD) | Unichain Sepolia | [`0x08e40d9ccaf4745349e98f6c04b9e258c4c11d47`](https://sepolia.uniscan.xyz/address/0x08e40d9ccaf4745349e98f6c04b9e258c4c11d47) |
+| LeakyRouter | Unichain Sepolia | [`0x5a28a05f0cbc28e04724ee9ad34ec16971260e47`](https://sepolia.uniscan.xyz/address/0x5a28a05f0cbc28e04724ee9ad34ec16971260e47) |
+| Canary wallet | Base Sepolia | [`0xb6B40568be0f65696a1eE7fE995CF0E999A243Ab`](https://sepolia.basescan.org/address/0xb6B40568be0f65696a1eE7fE995CF0E999A243Ab) |
+
+The Lasna reactive contract and the Unichain hub share an address because each was the deployer's first transaction on its chain (same sender, same nonce).
 
 ## Run it
 

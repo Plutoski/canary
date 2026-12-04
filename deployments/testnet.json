@@ -1,0 +1,7 @@
+{
+  "pid": 1,
+  "reactive": "0x916e386908e65eaeaa64c8db90ca20b529be57e3",
+  "canary": "0xb6B40568be0f65696a1eE7fE995CF0E999A243Ab",
+  "base": { "hub": "0x08e40d9ccaf4745349e98f6c04b9e258c4c11d47", "token": "0x5a28a05f0cbc28e04724ee9ad34ec16971260e47", "router": "0x75a5ccf891ffc31807d7616104ee9c43c6e14d7f" },
+  "unichain": { "hub": "0x916e386908e65eaeaa64c8db90ca20b529be57e3", "token": "0x08e40d9ccaf4745349e98f6c04b9e258c4c11d47", "router": "0x5a28a05f0cbc28e04724ee9ad34ec16971260e47" }
+}
