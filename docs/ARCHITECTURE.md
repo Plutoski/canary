@@ -4,13 +4,13 @@
 
 Users give DeFi routers and bridges unlimited token approvals. When the router is compromised, the attacker calls `transferFrom` on every approver, one transaction at a time. The 2024 LI.FI exploit drained 153–156 wallets with roughly one hundred transactions over about 30 minutes, minutes after a new facet was deployed. Every victim after the first could have been saved by a revoke that landed in time.
 
-Canary is that revoke. It watches for two signals that a spender has gone bad and, about a second later, sets every enrolled user's approval for that spender to zero, on every chain where the spender exists.
+Canary is that revoke. It watches for two signals that a spender has gone bad and sets every enrolled user's approval for that spender to zero on every chain where the spender exists: in the benchmark, a median 1.2 s later on the chain under attack and 2 s later cross-chain.
 
 ## Signals
 
 | Reason | Code | Subscription | Meaning |
 | --- | --- | --- | --- |
-| `CANARY_DRAINED` | 1 | `Transfer(from = canary)` on a token the canary approved to the spender | A wallet that never moves its own tokens just lost tokens. Only the approved spender can have done it. |
+| `CANARY_DRAINED` | 1 | `Transfer(from = canary)` on a token the canary approved to the spender | A wallet that never moves its own tokens just lost tokens. Almost always that is the approved spender; a token admin's clawback or a leaked canary key would also trip it. |
 | `CODE_CHANGED` | 2 | A chosen event on the spender itself: `Upgraded(address)`, `DiamondCut`, `OwnershipTransferred` | The spender's code or control changed. LI.FI was drained minutes after such a change. |
 
 A canary is a wallet that holds a token balance and an unlimited approval to the watched spender and never transacts again. An attacker draining approvers sees it as one more victim.
@@ -53,7 +53,8 @@ uint256 public constant MAX_PER_SPENDER = 50;
 - `enroll(token, spender)`: the caller must already be delegated to `SHIELD` (code == `0xef0100 ‖ SHIELD`). Idempotent.
 - `unenroll(token, spender)`: swap-and-pop.
 - `prune(spender, index)`: anyone may remove an entry whose user is no longer delegated to `SHIELD`.
-- `onTrip(address reactive, address spender, uint8 reason, uint256 originChainId, uint256 originTxHash, uint256 originBlock)`: `onlyServiceProvider` and `onlyCallbackSender(reactive)`. For each enrollment of `spender`: stop with `Truncated` if less than `GAS_PER_ENTRY` gas remains; skip if the user is no longer delegated, or if a gas-capped low-level `allowance()` read fails, returns short data or returns zero; otherwise `try CanaryShield(user).revoke{gas: REVOKE_GAS}(token, spender)`. Emits `Tripped` once and `Revoked` or `RevokeFailed` per user.
+- A transient-storage lock (`_revoking`) blocks `enroll`, `unenroll` and `prune` while a revoke loop runs, so a hostile token cannot reshape the list mid-loop. Removals also wait while a truncated revoke can still resume.
+- `onTrip(address reactive, address spender, uint8 reason, uint256 originChainId, uint256 originTxHash, uint256 originBlock)`: `onlyServiceProvider` and `onlyCallbackSender(reactive)`. For each enrollment of `spender`: stop with `Truncated` if less than `GAS_PER_ENTRY` gas remains; skip if the user is no longer delegated, or if a gas-capped low-level `allowance()` read fails, returns short data or returns zero; otherwise `try CanaryShield(user).revoke{gas: REVOKE_GAS}(token, spender)`. If the loop stops early, `resumeAt` records where, and anyone may call `resume(spender)` within `RESUME_WINDOW` (1 hour) to finish. Emits `Tripped` once and `Revoked` or `RevokeFailed` per user.
 - `coverDebt()`: settles debt to the callback proxy from the hub's ETH.
 
 The hub pays for callbacks in the destination chain's ETH. Users pay nothing after enrolling.
@@ -88,5 +89,6 @@ Tripping once and returning on every later log is what makes a burst of drain tr
 
 - An attacker who drains one chosen wallet and skips the canary is not caught by `CANARY_DRAINED`. `CODE_CHANGED` still fires on the upgrade that introduced the bug.
 - A legitimate upgrade also trips `CODE_CHANGED`. Users re-approve. Re-approving is cheap. Being drained is not.
-- `MAX_PER_SPENDER` caps one callback's loop. Production would page enrollments across several callbacks.
+- `MAX_PER_SPENDER` caps a spender's list at 50; `resume()` finishes a list that one callback's gas cannot cover.
 - Most browser wallets do not yet let a dApp delegate an EOA to arbitrary code. The demo delegates with a script.
+- The README's Limits section lists the rest: public canary, the unprotected first second, single-transaction drains, manual rearm, Permit2 routers.

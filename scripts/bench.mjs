@@ -232,8 +232,8 @@ function markdown({ probes: pr, latency: lt, race: rc }) {
       `| Base Sepolia, by block number (≈${s.baseBlockMsEstimate} ms blocks) | ${s.base.blockMs.median} ms | ${s.base.blockMs.p95} ms |`,
       `| Base Sepolia, wall clock | ${s.base.wallclockMs.median} ms | ${s.base.wallclockMs.p95} ms |`,
       `| Unichain Sepolia, block timestamp | ${s.unichain.blockSeconds.median} s | ${s.unichain.blockSeconds.p95} s |`,
-      `| Unichain Sepolia, wall clock | ${s.unichain.wallclockMs.median} ms | ${s.unichain.wallclockMs.p95} ms |`,
-      `| Lasna reacts, block timestamp after origin | ${s.lasnaSecondsAfterOrigin.median} s | |`, '');
+      `| Unichain Sepolia, wall clock | ${s.unichain.wallclockMs.median} ms | ${s.unichain.wallclockMs.p95} ms |`, '',
+      "Lasna's block timestamps agree with Base's only to the whole second, so the Lasna hop is not reported in milliseconds.", '');
   }
   if (rc) {
     lines.push('## Racing attacker', '', `The attacker drains the canary, then the next victim every ${rc.guarded.cadenceMs} ms without waiting (LI.FI's attacker averaged about one drain every 18 s).`, '',

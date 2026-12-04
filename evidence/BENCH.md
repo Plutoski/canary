@@ -16,7 +16,8 @@ Run 2026-12-04T16:42:03.134Z on Reactive Lasna, Base Sepolia and Unichain Sepoli
 | Base Sepolia, wall clock | 1210 ms | 3006 ms |
 | Unichain Sepolia, block timestamp | 2 s | 3 s |
 | Unichain Sepolia, wall clock | 3707 ms | 4336 ms |
-| Lasna reacts, block timestamp after origin | -1 s | |
+
+Lasna's block timestamps agree with Base's only to the whole second (the raw data shows Lasna up to 1 s *before* the Base drain), so the Lasna hop is not reported in milliseconds.
 
 ## Racing attacker
 

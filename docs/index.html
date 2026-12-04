@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canary · live approval guard on Reactive Omni</title>
-<meta name="description" content="When a router you approved gets hacked, Canary revokes everyone's approval on every chain about a second later. Live on Reactive Lasna, Base Sepolia and Unichain Sepolia.">
+<meta name="description" content="When a router you approved gets hacked, Canary revokes every enrolled approval: about 1 second later on the chain under attack, 2 to 3 seconds on the next. Racing attacker test: 8 of 8 victims saved.">
+<meta property="og:title" content="Canary · herd immunity for token approvals">
+<meta property="og:description" content="A Reactive Omni contract revokes every enrolled approval when a router is hacked. Racing attacker: 8/8 victims saved. 20/20 runs revoked on Base and Unichain.">
+<meta property="og:url" content="https://canary-two-ochre.vercel.app/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='%23f1c232' stroke='%2317262b' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -63,7 +67,7 @@
   .alarm[data-state="tripped"] .lamp { animation: pulse 1s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: .35; } }
   .alarm strong { font-size: 22px; font-weight: 800; font-variation-settings: "wdth" 115; }
-  .alarm span { display: block; font-size: 15px; opacity: .9; }
+  .alarm span { display: block; font-size: 15px; }
   .alarm .clock { font-family: var(--mono); font-size: 13px; text-align: right; opacity: .9; }
 
   .chains { display: grid; grid-template-columns: 1fr 1fr; }
@@ -113,12 +117,21 @@
   td .ok { color: var(--safe); font-weight: 700; }
   .fine { color: var(--muted); font-size: 14px; max-width: 80ch; }
 
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--ink); background: var(--panel); margin: 0 0 18px; }
+  .facts div { padding: 16px 18px; }
+  .facts div + div { border-left: 2px solid var(--ink); }
+  .facts b { display: block; font-size: 28px; font-weight: 800; font-variation-settings: "wdth" 115; line-height: 1.1; }
+  .facts span { font-size: 15px; color: var(--muted); }
+  td .bad { color: var(--alarm); font-weight: 700; }
   footer { padding: 28px 0 56px; color: var(--muted); font-size: 14px; border-top: 2px solid var(--rule); }
 
   @media (max-width: 760px) {
     .chains, .steps { grid-template-columns: 1fr; }
     .chain + .chain { border-left: 0; border-top: 3px solid var(--ink); }
     .steps li + li { border-left: 0; border-top: 2px solid var(--ink); }
+    .facts { grid-template-columns: 1fr; }
+    .facts div + div { border-left: 0; border-top: 2px solid var(--ink); }
     .alarm { grid-template-columns: auto 1fr; }
     .alarm .clock { grid-column: 1 / -1; text-align: left; }
   }
@@ -132,42 +145,48 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 19c0-6 4-10 9-10 3 0 5 1 6 3l5-1-3 4c1 6-4 11-11 11-3 0-5-1-6-3l-3 1 2-3c0-1 1-1 1-2z" fill="#f1c232" stroke="#17262b" stroke-width="2" stroke-linejoin="round"/><circle cx="20" cy="13" r="1.6" fill="#17262b"/></svg>
       Canary
     </div>
-    <h1>When a router you approved gets hacked, your approval is gone before you're next.</h1>
-    <p class="lede">Canary watches for the first sign a spender has gone bad: a decoy wallet being drained, or the spender's code changing. A Reactive contract on Lasna then revokes every enrolled user's approval on every chain, about a second later. The board below reads the live contracts.</p>
+    <h1>When a router you approved gets hacked, your approval is gone before the attacker reaches you.</h1>
+    <p class="lede">Canary watches for the first sign a router has gone bad: a decoy wallet being drained, or the router's code changing. A Reactive contract on Lasna, Reactive's testnet, then revokes every enrolled user's approval: about a second later on the chain under attack, two to three seconds later on the next. The board below reads the live contracts.</p>
     <nav class="links">
       <a class="primary" href="https://github.com/plutoski/canary">Read the code</a>
-      <a href="#evidence">See the recorded runs</a>
+      <a href="#evidence">See the results</a>
       <a href="https://github.com/plutoski/canary/blob/main/docs/ARCHITECTURE.md">How it is built</a>
     </nav>
   </header>
 
-  <div class="board" aria-live="polite">
+  <div class="facts" aria-label="Headline results">
+    <div><b>8 of 8 saved</b><span>racing attacker, Canary armed. With Canary off: 0 of 8, 8,000 tUSD lost.</span></div>
+    <div><b>1.2 s · 2 s</b><span>median revoke on Base Sepolia and on Unichain Sepolia, over 20 runs, 20 of 20 revoked</span></div>
+    <div><b>0 false alarms</b><span>in 20 ordinary transactions, including zero-value transfers out of the canary</span></div>
+  </div>
+
+  <div class="board">
     <div class="alarm" id="alarm" data-state="unknown">
       <div class="lamp" aria-hidden="true"></div>
-      <div><strong id="alarmTitle">Reading the alarm on Lasna</strong><span id="alarmSub">CanaryReactive, protocol 1</span></div>
+      <div aria-live="polite"><strong id="alarmTitle">Reading the alarm on Lasna</strong><span id="alarmSub">CanaryReactive, protocol 2</span></div>
       <div class="clock" id="clock"></div>
     </div>
     <div class="chains">
       <div class="chain" id="base">
         <h2>Base Sepolia</h2>
         <p class="sub">The chain under attack. The canary lives here.</p>
-        <div class="rows"></div>
+        <div class="rows"><div class="row"><div class="who">Reading Base Sepolia…</div></div></div>
       </div>
       <div class="chain" id="unichain">
         <h2>Unichain Sepolia</h2>
         <p class="sub">Same router, another chain. Protected by the same alarm.</p>
-        <div class="rows"></div>
+        <div class="rows"><div class="row"><div class="who">Reading Unichain Sepolia…</div></div></div>
       </div>
     </div>
     <div class="log">
       <h3>What just happened</h3>
-      <ol id="log"><li class="empty"><time></time><span>Waiting for the next trip or revoke. Run <code>node scripts/demo.mjs drain 1</code> to watch one.</span></li></ol>
+      <ol id="log" tabindex="0" aria-label="Live events" aria-live="polite"><li class="empty"><time></time><span>Live events only, from the last few minutes. Past runs are in the results below. To trigger one: <code>cd scripts && node demo.mjs drain 1</code>.</span></li></ol>
     </div>
   </div>
 
   <section>
-    <h2>Three contracts, one second</h2>
-    <p>Unlimited approvals turn one bug in a router into a queue of victims. In July 2024 LI.FI shipped a buggy upgrade and the attacker drained about 150 wallets, one transaction at a time, over half an hour. Every victim after the first could have been saved by a revoke that landed in time.</p>
+    <h2>Three contracts, a few seconds</h2>
+    <p>Unlimited approvals turn one bug in a router into a queue of victims. In July 2024 LI.FI shipped a buggy upgrade and the attacker drained about 150 wallets, one transaction about every 18 seconds, over half an hour. Every victim after the first could have been saved by a revoke that landed in time.</p>
     <ol class="steps">
       <li><b>The alarm fires</b>The canary wallet, which never moves on its own, loses its tokens. Or the router emits <code>Upgraded</code>.</li>
       <li><b>Reactive trips once</b><code>CanaryReactive</code> on Lasna sees the event and requests a callback on every chain where the router lives.</li>
@@ -177,15 +196,38 @@
   </section>
 
   <section id="evidence">
-    <h2>Recorded runs</h2>
-    <p>Four live runs of the audited contracts on 4 December 2026. Latency is origin transaction to revoke, by block timestamp and by wall clock measured from one machine polling every 150 ms.</p>
-    <div class="table">
+    <h2>Results</h2>
+    <h3>A racing attacker</h3>
+    <p>The attacker drains the canary, then fires at the next victim every second without waiting. Eight victims hold 1,000 tUSD each. With Canary armed, the revoke landed 5 blocks (about 1 second) after the canary was drained (<a href="https://sepolia.basescan.org/tx/0x7f774de08dbf59679e1e539f139bc1498f5a36b7aa55e9b01a6a33bf90715560">0x7f774d…</a>), revoking all 8 in one transaction, and every following drain reverted. With the alarm already spent, every drain succeeded.</p>
+    <div class="table" tabindex="0" role="region" aria-label="Racing attacker results">
       <table>
-        <thead><tr><th>Run</th><th>Origin</th><th>Lasna</th><th>Base revoke</th><th>Unichain revoke</th><th>Attacker's next drain</th></tr></thead>
-        <tbody id="runs"></tbody>
+        <caption class="sr-only">Each victim's drain attempt with Canary armed and with Canary off</caption>
+        <thead><tr><th scope="col">Victim</th><th scope="col">Canary armed</th><th scope="col">Canary off</th></tr></thead>
+        <tbody>
+          <tr><td>Alice</td><td><a href="https://sepolia.basescan.org/tx/0x33c98abaa4a1d7d26554497e55c113dc32deeaad8f353786a7540890e2e2c2d0">0x33c98a…</a> <span class="ok">reverted</span></td><td><a href="https://sepolia.basescan.org/tx/0x3cb279e7e6c62cd00180c0b9ff766043ee297ec5a80e8f56f87e87383059d807">0x3cb279…</a> <span class="bad">drained</span></td></tr>
+          <tr><td>Bob</td><td><a href="https://sepolia.basescan.org/tx/0xf8104b4917e706bb368a2729f53a0a6e5e0b4316ae562336f78e1a85aa86cf23">0xf8104b…</a> <span class="ok">reverted</span></td><td><a href="https://sepolia.basescan.org/tx/0x7f9e1ccc30191d5f1d6bc6021ff400bb99c77a45745bc73f944230f60a9425c2">0x7f9e1c…</a> <span class="bad">drained</span></td></tr>
+          <tr><td>Carol</td><td><a href="https://sepolia.basescan.org/tx/0xee2b7bc7f4528b13e084f8dd64aeb2ddf0741a29d4213646ba9299db513a52fb">0xee2b7b…</a> <span class="ok">reverted</span></td><td><a href="https://sepolia.basescan.org/tx/0x8df144bb16f0e8133479eb293c71f578f5d058ca8915e3c31b8e52c19fa97e52">0x8df144…</a> <span class="bad">drained</span></td></tr>
+          <tr><td>Dave</td><td><a href="https://sepolia.basescan.org/tx/0xa1d251767f8d59dda34a6f25094c5e47070a3343f268c1911c8012309d24a96d">0xa1d251…</a> <span class="ok">reverted</span></td><td><a href="https://sepolia.basescan.org/tx/0xdfcb6494b2d11dc8b6f188bc99867516e499f78a523cb3cf5dd02f976b4f779c">0xdfcb64…</a> <span class="bad">drained</span></td></tr>
+          <tr><td>Erin</td><td><a href="https://sepolia.basescan.org/tx/0x4487dc805114e1c5daf664e09fec301ce485bc7603f5b62b38ae67ff4059feae">0x4487dc…</a> <span class="ok">reverted</span></td><td><a href="https://sepolia.basescan.org/tx/0xec379cb550f7bc172c97c880971a2aa327ae5ee168ed5771ac5a0fbe76042609">0xec379c…</a> <span class="bad">drained</span></td></tr>
+          <tr><td>Frank</td><td><a href="https://sepolia.basescan.org/tx/0x706730e5daf007696c54921d911469f7165cf56026a3874542ab464744cfd513">0x706730…</a> <span class="ok">reverted</span></td><td><a href="https://sepolia.basescan.org/tx/0xc58812aece556c643c770874464414228a754a328b9252f764cd35b52f8c129b">0xc58812…</a> <span class="bad">drained</span></td></tr>
+          <tr><td>Grace</td><td><a href="https://sepolia.basescan.org/tx/0x931354731b3805e5ee6ba4c9f4749e427ad638ba4fa8aa34383d70b60c671f2a">0x931354…</a> <span class="ok">reverted</span></td><td><a href="https://sepolia.basescan.org/tx/0x251c62a465da5e3103fc56b63806272dce0412e869b9ef78b45744616fcf9734">0x251c62…</a> <span class="bad">drained</span></td></tr>
+          <tr><td>Heidi</td><td><a href="https://sepolia.basescan.org/tx/0x0cc8f35c1e0c45d1c25b6727bfa9e90b7b0acbf72634784cf15ed522facfd63e">0x0cc8f3…</a> <span class="ok">reverted</span></td><td><a href="https://sepolia.basescan.org/tx/0xfd4b59c524491fa8ca1d01d47534249cf0a5e00bf67af0cb58eb53d200e92375">0xfd4b59…</a> <span class="bad">drained</span></td></tr>
+        </tbody>
       </table>
     </div>
-    <p class="fine">The Unichain wall-clock figure runs 1 to 2 seconds above its block time in every run. That gap is the public RPC answering slowly, so block time is the fairer number there.</p>
+    <h3>Latency over 20 drains</h3>
+    <div class="table" tabindex="0" role="region" aria-label="Latency results">
+      <table>
+        <caption class="sr-only">Origin drain to revoke, median and 95th percentile</caption>
+        <thead><tr><th scope="col">Drain to revoke</th><th scope="col">median</th><th scope="col">p95</th></tr></thead>
+        <tbody>
+          <tr><td>Base Sepolia (same chain), by block number</td><td>1.2 s</td><td>2.6 s</td></tr>
+          <tr><td>Unichain Sepolia (cross-chain), by block timestamp</td><td>2 s</td><td>3 s</td></tr>
+          <tr><td>Revoked</td><td colspan="2">20 of 20 runs on both chains</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="fine">Base Sepolia makes a block every 200 ms, so the block gap between drain and revoke gives sub-second timing on-chain. Unichain only has whole-second timestamps. Twenty ordinary transactions, including zero-value transfers out of the canary, caused 0 false alarms. The router's upgrade also tripped the alarm before any drain (<a href="https://sepolia.basescan.org/tx/0xa8fe1ee2846997290ce3389414e03156a72a821647e978a41e7e167e5538a28b">0xa8fe1e…</a>). Every transaction: <a href="https://github.com/Plutoski/canary/blob/main/evidence/BENCH.md">evidence/BENCH.md</a>.</p>
   </section>
 
   <footer>Built for the Reactive Omni Buildathon 2026, track Every Second Counts. Testnet demo: the router is a deliberately vulnerable model of the LI.FI bug. MIT licence.</footer>
@@ -198,10 +240,11 @@ import { baseSepolia, unichainSepolia } from 'https://esm.sh/viem@2.31.0/chains'
 const D = {
   reactive: '0x84ad765eD69a83C215eD6CFfd181fE22B6739271',
   canary: '0xb6B40568be0f65696a1eE7fE995CF0E999A243Ab',
-  base: { hub: '0x1af4c7c7be386c028cb767331f06dc7ce88d5e01', token: '0x307408f2872315f47ee6cb7997d6baefe1cd5e92', router: '0x63529031f15b8743eab8655d15f19e45a23eb81a' },
-  unichain: { hub: '0x04816fcdc19c3c2fba28e622528b30ace93485a5', token: '0xb5d1b4c732d735aa7d5556fd256ff1965c1d1fdd', router: '0x39c80fd540232b382f1d6f492cc9e60e827150b1' },
+  base: { hub: '0xfb01b61979e6c1c02d974f44f3994a2678e5508d', token: '0xca229644c2802f8737b80965bfc5319f63b9a8da', router: '0x1c13e2345a564d081f9a946f251de70266ab4259' },
+  unichain: { hub: '0x84ad765ed69a83c215ed6cffd181fe22b6739271', token: '0xf5a43ef6cf52d7d21a840046dcd5d00521c4958d', router: '0xd2cf6b4dd0aed793a6109ce28050210cc7d79f06' },
 };
-const NAMES = { '0xf0b61fdaf56b993737319eff1953a214da2a9506': 'Alice', '0x4785a4983f9e4c070c918d7bbd290bf16923eaeb': 'Bob' };
+const NAMES = {'0xf0b61fdaf56b993737319eff1953a214da2a9506': 'Alice', '0x4785a4983f9e4c070c918d7bbd290bf16923eaeb': 'Bob', '0xafb0e50063d43f3a8e22930acb23936039a4c22c': 'Carol', '0xdfac021a1c7e44e4b568e907a0873b7459499a2a': 'Dave', '0xf0fd493f1703280de9840a1fb0edb7252f45abf1': 'Erin', '0x24cdc677c9b49b50ba3146de5fa5a02bd832bc3d': 'Frank', '0xc17bca9ecbb6226349e621f96b4bfef0e407cef5': 'Grace', '0xcb315e5424e043a8404e7c51670362a1d220c2c5': 'Heidi'};
+const PID = 2n;
 const EXPLORER = { base: 'https://sepolia.basescan.org', unichain: 'https://sepolia.uniscan.xyz', lasna: 'https://lasna.reactscan.net' };
 
 const lasna = defineChain({ id: 5318007, name: 'Reactive Lasna', nativeCurrency: { name: 'REACT', symbol: 'REACT', decimals: 18 }, rpcUrls: { default: { http: ['https://lasna-rpc.rnk.dev/'] } } });
@@ -261,7 +304,7 @@ async function readChain(name) {
 async function readAlarm() {
   const el = document.getElementById('alarm');
   try {
-    const tripped = await client.lasna.readContract({ address: D.reactive, abi: abi.reactive, functionName: 'tripped', args: [1n] });
+    const tripped = await client.lasna.readContract({ address: D.reactive, abi: abi.reactive, functionName: 'tripped', args: [PID] });
     el.dataset.state = tripped ? 'tripped' : 'armed';
     document.getElementById('alarmTitle').textContent = tripped ? 'Alarm tripped: the router is treated as compromised' : 'Armed: watching the canary and the router';
     document.getElementById('alarmSub').textContent = tripped ? 'Approvals for this router have been revoked on both chains. The owner rearms after each demo run.' : 'A drained canary or an Upgraded event on either chain will trip it.';
@@ -291,6 +334,7 @@ async function readEvents(name) {
   const span = name === 'base' ? 190n : 900n;
   let start = from[name] ?? head - span;
   if (head - start > span) start = head - span;
+  if (start > head) return; // no new block since the last read
   const logs = await c.getContractEvents({ address: d.hub, abi: abi.hub, fromBlock: start, toBlock: head });
   from[name] = head + 1n;
   const label = name === 'base' ? 'Base Sepolia' : 'Unichain Sepolia';
@@ -304,21 +348,22 @@ async function readEvents(name) {
   }
 }
 
-async function tick() {
-  await Promise.allSettled([readAlarm(), readChain('base'), readChain('unichain'), readEvents('base'), readEvents('unichain')]);
+const LABEL = { base: 'Base Sepolia', unichain: 'Unichain Sepolia' };
+async function readChainSafe(name) {
+  try { await readChain(name); }
+  catch { document.querySelector(`#${name} .rows`).innerHTML = `<div class="row"><div class="who">${LABEL[name]}'s public RPC did not answer. Retrying.</div></div>`; }
 }
-tick();
-setInterval(tick, 2000);
 
-const R = [
-  ['Upgrade', '0x49d02d53b2b2818d0e0af0782f6a0df6ea27f06bcaff987efc8187ac6f55ac0c', '0xdd9a57a8b19d94da35e4835168c6e0aec45ae52cd5653cc91f03b5816445f571', '0x5e4622014d27255cf3b1ed682fa6bb5ff4ec84f5f07e955f95160cb68bc16826', '2 s · 1357 ms', '0xe541edb4ddbf11369c50352437843acb566fbe33f98cebff91da1600e4082a83', '3 s · 4061 ms', '0x9d98e9f1c5904f47e018170cc67e1d01f75cd05689925756c327578bf3dc0610'],
-  ['Drain 1', '0xc918f312cc989020697688b6da39dd35b99fd6fb0c13671318dce26c788a8bee', '0x8f268dfd2a12bceb8b02134517f501f0720002b8616c31af66e903377ca7ce03', '0x791e5955282dca9d445b069ec065d961575e3105eab9378337165dbcf06a4519', '0 s · 498 ms', '0x0d636df81801979066e6a693f611bacbe6a8d5dc842e67b218fd05a6c1002da6', '2 s · 3783 ms', '0x3d920a32399aeb60652bbc651308bd6d4a92ead86583d32687362ba5ba7ffbcf'],
-  ['Drain 2', '0x67833a6f84d8cb4a83c7afc0ef999dd6b95127503660bddc15e48d5c8b5ac42d', '0x131c3e0810989ced092266af39d590dbe72c9b931a0af07ce57f197810891752', '0x89bc1e74c7e9582fc01787bd346233e712f83ffea55493a066749f56ce9d41ed', '1 s · 1338 ms', '0x518c9d07b3843e2f503404a09ab8da3e74bd0ccb5920fa99c6cf5097905ba94a', '2 s · 4044 ms', '0xca5613fc49b1a9198eb9f77b5527123c53a3b385d141210739dd239a517dd1b0'],
-  ['Drain 3', '0x276bb152cfee1dabe21011204262e30964c8451f58becfa3cf6d081beab63baa', '0xb0328f3596d5682a907cd45677980a47d7201ec1729e24db9ee4bcdb8a34adac', '0x99dcb296db11a69596eadf529d64ef3163868ca92bce822ecbe54cdde0f643b6', '2 s · 1304 ms', '0x4ea4eedec2f42fe43f3ab1deca9f82393403f6d7b42dd8729d3b45b528fd1a92', '3 s · 3884 ms', '0xbcc7226833bff0d296be98ef4cbf69b8b7536d5b2902daa56fa41a33b866c79c'],
-];
-const tx = (chain, h) => `<a href="${EXPLORER[chain]}/tx/${h}">${short(h)}</a>`;
-document.getElementById('runs').innerHTML = R.map(([n, o, l, b, bt, u, ut, a]) =>
-  `<tr><td>${n}</td><td>${tx('base', o)}</td><td>${tx('lasna', l)}</td><td>${tx('base', b)} ${bt}</td><td>${tx('unichain', u)} ${ut}</td><td>${tx('base', a)} <span class="ok">reverted</span></td></tr>`).join('');
+// One read at a time, every 3 s, paused while the tab is hidden, to stay inside public RPC rate limits.
+async function loop() {
+  if (!document.hidden) {
+    await Promise.allSettled([readAlarm(), readChainSafe('base'), readChainSafe('unichain'), readEvents('base'), readEvents('unichain')]);
+  }
+  setTimeout(loop, 3000);
+}
+loop();
+
+
 </script>
 </body>
 </html>

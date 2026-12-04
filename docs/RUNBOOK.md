@@ -1,25 +1,22 @@
-# Runbook: from zero to submitted
+# Reproduce the demo
 
-Run everything from the project folder on your Mac. Copy one block at a time and check its output before moving on.
+Everything runs on testnets: Reactive Lasna, Base Sepolia and Unichain Sepolia. Run commands from the repository root unless a step says `cd scripts`.
 
-## 0. One-time tools
+## 0. Tools
 
-```bash
-curl -L https://foundry.paradigm.xyz | bash
-foundryup
-node -v        # needs 18 or newer
-```
+- [Foundry](https://getfoundry.sh): `curl -L https://foundry.paradigm.xyz | bash && foundryup`
+- Node.js 18 or newer
 
-## 1. Build and test (no money, no network)
+## 1. Build and test
 
 ```bash
 forge build
-forge test -vv
+forge test
 ```
 
-Every test should pass. If anything fails, paste the full output back to Claude.
+29 tests should pass. `foundry.toml` sets `via_ir = true`, so the first build takes a minute or two. Keep it on: without it the compiler hits "stack too deep".
 
-## 2. Wallets
+## 2. Wallets and test funds
 
 ```bash
 cd scripts
@@ -27,65 +24,59 @@ npm install
 cp .env.example .env
 ```
 
-Open `scripts/.env` and set `DEPLOYER_KEY` to the private key of your **testnet-only** wallet. It needs:
+Set `DEPLOYER_KEY` in `scripts/.env` to a **testnet-only** wallet holding:
 
-- Base Sepolia ETH (about 0.05)
-- Unichain Sepolia ETH (about 0.05)
-- Lasna lREACT (about 3). To get it, send 0.03 or more Base Sepolia ETH to `0x2afaFD298b23b62760711756088F75B7409f5967`. You get 100 lREACT per 1 ETH.
+- about 0.02 Base Sepolia ETH and 0.02 Unichain Sepolia ETH (faucets: Coinbase Developer Platform, QuickNode, Superchain)
+- about 2 lREACT on Lasna. Send Base Sepolia ETH to the Reactive faucet contract `0x2afaFD298b23b62760711756088F75B7409f5967`; it returns 100 lREACT per ETH.
 
-Then create the four demo wallets (alice, bob, canary, attacker):
+Then create the demo wallets (alice, bob, canary, attacker, and carol to heidi for the race):
 
 ```bash
 npm run wallets
 cd ..
 ```
 
-## 3. Deploy (about 3 minutes)
+## 3. Deploy
 
 ```bash
 ./scripts/deploy.sh
 ```
 
-It deploys on Lasna, Base Sepolia and Unichain Sepolia, configures the reactive contract, and writes `deployments/testnet.json`.
+It deploys `CanaryReactive` on Lasna, then a hub, demo token and leaky router on each test chain, configures the reactive contract, writes `deployments/testnet.json` and verifies every contract on Sourcify.
 
-## 4. Prepare the demo state
+Optional environment variables:
+
+| Variable | Default | Use |
+| --- | --- | --- |
+| `HUB_FUND_WEI` | 0.01 ETH | ETH each hub keeps for Reactive's callback fees |
+| `REACTIVE_FUND_WEI` | 1 lREACT | lREACT the reactive contract starts with |
+| `REACTIVE` and `PID` | new contract, protocol 1 | Reuse an existing reactive contract. Each reuse needs a protocol id it has not used, because old targets stay registered. |
+
+## 4. Set up the demo state
 
 ```bash
 cd scripts
 npm run setup
 ```
 
-This funds the demo wallets, gives alice and bob unlimited approvals to the router, delegates them to CanaryShield with EIP-7702, and enrolls them.
+This funds the demo wallets with a little test ETH, gives the router unlimited approvals, delegates each victim to `CanaryShield` with EIP-7702 and enrolls them. It is safe to re-run.
 
-## 5. Run the attacks
-
-```bash
-node demo.mjs upgrade      # the router ships a bug: Canary revokes on the Upgraded event
-node demo.mjs drain 5      # the attacker drains the canary 5 times: Canary revokes each time
-```
-
-Each run prints the origin transaction, the Lasna reactive transaction, the revoke on each chain, the latency, and the attacker's failed follow-up attempts. Everything is saved to `evidence/`.
-
-Paste the output back to Claude. It goes into the README and the DoraHacks form.
-
-## 6. Record the demo video (under 3 minutes)
-
-Screen-record (QuickTime: File > New Screen Recording) while running `node demo.mjs drain 1`, then open the printed explorer links.
-
-## 7. Push
+## 5. Run it
 
 ```bash
-git remote add origin https://github.com/plutoski/canary.git
-git push -u origin main
+node demo.mjs upgrade        # the code-change alarm; also switches on the router's bug
+node demo.mjs drain 3        # three canary drains, with timing and the attacker's failed retries
+node bench.mjs all 20        # false alarms, 20 timed drains, and the racing attacker (about 20 minutes)
 ```
 
-Make the repository public before submitting.
+Results go to `evidence/`, and `bench.mjs` writes `evidence/BENCH.md`.
 
 ## If something goes wrong
 
-| Symptom | Likely cause | Fix |
+| Symptom | Cause | Fix |
 | --- | --- | --- |
-| `forge script` on Lasna fails on gas pricing | Lasna rejects type-2 transactions | Add `--legacy` to the `FORGE=` line in `scripts/deploy.sh` |
-| `No Revoked log before timeout` | The hub ran out of ETH for callbacks, or the reactive contract ran out of lREACT | Send 0.01 ETH to the hub and run `cast send <hub> "coverDebt()"`. Send 1 lREACT to the reactive contract. |
-| `NotDelegated` during setup | The 7702 delegation did not land | Re-run `npm run setup`. It is safe to repeat. |
-| `Run node demo.mjs upgrade first` | The drain needs the buggy router | Run the upgrade scenario once. |
+| `gas tip cap 0, minimum needed 1` | Lasna rejects a zero priority tip | The scripts already set a 1 gwei tip. For your own `cast send` to Lasna, add `--priority-gas-price 1gwei`. |
+| `forge script` for `DeployHub` reverts with no reason | The deployer has less ETH than `HUB_FUND_WEI` | Top up, or set a smaller `HUB_FUND_WEI` |
+| `No Revoked log before timeout` | A hub ran out of ETH, or the reactive contract ran out of lREACT | Send the hub some ETH and call `coverDebt()`; send the reactive contract lREACT |
+| `NotDelegated` during setup | The 7702 delegation did not land | Re-run `npm run setup` |
+| `Run node demo.mjs upgrade first` | The drain needs the router's bug switched on | Run the upgrade scenario once |
