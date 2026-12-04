@@ -1,0 +1,15 @@
+{
+  "name": "canary-scripts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "wallets": "node wallets.mjs",
+    "setup": "node setup.mjs",
+    "demo": "node demo.mjs",
+    "check": "node --check lib.mjs && node --check wallets.mjs && node --check setup.mjs && node --check demo.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "viem": "^2.31.0"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "pid": 1,
+  "reactive": "0xCanaryReactiveOnLasna",
+  "base": { "hub": "0x...", "token": "0x...", "router": "0x..." },
+  "unichain": { "hub": "0x...", "token": "0x...", "router": "0x..." }
+}
