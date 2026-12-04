@@ -4,7 +4,8 @@ import 'dotenv/config';
 import { appendFileSync } from 'node:fs';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 
-const names = ['ALICE', 'BOB', 'CANARY', 'ATTACKER'];
+// alice and bob are enrolled on both chains; carol..heidi join them on Base for the race benchmark.
+const names = ['ALICE', 'BOB', 'CANARY', 'ATTACKER', 'CAROL', 'DAVE', 'ERIN', 'FRANK', 'GRACE', 'HEIDI'];
 const lines = [];
 for (const name of names) {
   const key = process.env[`${name}_KEY`] ?? generatePrivateKey();

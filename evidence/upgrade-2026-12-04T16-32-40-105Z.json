@@ -1,0 +1,65 @@
+[
+  {
+    "run": 1,
+    "scenario": "upgrade",
+    "at": "2026-12-04T16:32:40.103Z",
+    "pollMs": 150,
+    "origin": {
+      "tx": "0xa8fe1ee2846997290ce3389414e03156a72a821647e978a41e7e167e5538a28b",
+      "url": "https://sepolia.basescan.org/tx/0xa8fe1ee2846997290ce3389414e03156a72a821647e978a41e7e167e5538a28b",
+      "block": 67400409,
+      "blockTimestamp": 1796401950
+    },
+    "reactive": {
+      "reactiveTx": "0x8d7307ec9535ce29fc5a87dcb334972ee3857a20869de025e58ab645b4c0030b",
+      "reactiveUrl": "https://lasna.reactscan.net/tx/0x8d7307ec9535ce29fc5a87dcb334972ee3857a20869de025e58ab645b4c0030b",
+      "reason": 2
+    },
+    "revokes": {
+      "base": {
+        "callbackTx": "0xf3093bc99acde63f80e781efc268caa6075fdeac66ddd3499f345029a7e61908",
+        "callbackUrl": "https://sepolia.basescan.org/tx/0xf3093bc99acde63f80e781efc268caa6075fdeac66ddd3499f345029a7e61908",
+        "revokedUsers": [
+          "0xf0B61fdAf56B993737319eff1953a214da2A9506",
+          "0x4785A4983f9e4c070C918d7BbD290bf16923EAeB",
+          "0xafB0E50063D43F3a8e22930Acb23936039a4C22c",
+          "0xdFAC021A1c7e44E4B568E907A0873b7459499a2A",
+          "0xf0FD493F1703280De9840a1fB0edb7252f45AbF1",
+          "0x24cdC677C9b49b50Ba3146DE5fA5a02bd832bc3d",
+          "0xc17BcA9EcBB6226349e621F96b4bFEF0e407CeF5",
+          "0xcB315e5424E043a8404e7c51670362a1D220c2c5"
+        ],
+        "wallclockMs": 1743,
+        "blockTimestamp": 1796401952,
+        "blockSeconds": 2
+      },
+      "unichain": {
+        "callbackTx": "0x62418415fc61d08e2dd138921c0eda9577fce8debe66449943561ec3857598d5",
+        "callbackUrl": "https://sepolia.uniscan.xyz/tx/0x62418415fc61d08e2dd138921c0eda9577fce8debe66449943561ec3857598d5",
+        "revokedUsers": [
+          "0xf0B61fdAf56B993737319eff1953a214da2A9506",
+          "0x4785A4983f9e4c070C918d7BbD290bf16923EAeB"
+        ],
+        "wallclockMs": 3970,
+        "blockTimestamp": 1796401953,
+        "blockSeconds": 3
+      }
+    },
+    "attackerAttempts": [
+      {
+        "victim": "alice",
+        "chain": "base",
+        "tx": "0xe0b15ccde371436130738adcbc90ff6275a0768c55b3a686e0cb7ddcc2b62917",
+        "url": "https://sepolia.basescan.org/tx/0xe0b15ccde371436130738adcbc90ff6275a0768c55b3a686e0cb7ddcc2b62917",
+        "status": "reverted"
+      },
+      {
+        "victim": "bob",
+        "chain": "unichain",
+        "tx": "0xaaba7ff2266596819de11e525cc6e413964964d2e7cf9da6640d983e10d3e0ad",
+        "url": "https://sepolia.uniscan.xyz/tx/0xaaba7ff2266596819de11e525cc6e413964964d2e7cf9da6640d983e10d3e0ad",
+        "status": "reverted"
+      }
+    ]
+  }
+]

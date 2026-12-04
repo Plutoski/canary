@@ -21,6 +21,9 @@ contract CanaryHub is AbstractCallback {
     error SpenderFull();
     error NotAContract();
     error StillShielded();
+    /// @notice The enrollment list is locked while a revoke is running or a truncated revoke can still resume.
+    error Busy();
+    error NotResumable();
 
     event Enrolled(address indexed user, address indexed token, address indexed spender);
     event Unenrolled(address indexed user, address indexed token, address indexed spender);
@@ -31,6 +34,7 @@ contract CanaryHub is AbstractCallback {
     event RevokeFailed(address indexed user, address indexed token, address indexed spender);
     /// @notice The loop stopped early to stay inside the callback's gas; entries from `nextIndex` were not processed.
     event Truncated(address indexed spender, uint256 nextIndex);
+    event Resumed(address indexed spender, uint256 fromIndex);
 
     /// @notice Delegate code every enrolled EOA must point to. Created by this hub.
     CanaryShield public immutable SHIELD;
@@ -42,9 +46,20 @@ contract CanaryHub is AbstractCallback {
     /// @notice Gas an iteration may need in the worst case. Below this the loop stops instead of running dry.
     uint256 public constant GAS_PER_ENTRY = ALLOWANCE_GAS + REVOKE_GAS + 25_000;
 
+    /// @notice How long after a trip anyone may call `resume` to finish a truncated revoke.
+    uint256 public constant RESUME_WINDOW = 1 hours;
+
     mapping(address spender => Enrollment[]) private _enrolled;
     /// @dev key = keccak256(user, token, spender); value = position + 1 in `_enrolled[spender]`.
     mapping(bytes32 key => uint256 indexPlusOne) private _index;
+
+    /// @notice When `spender` last tripped, and where a truncated revoke stopped (index + 1; 0 = finished).
+    mapping(address spender => uint256) public trippedAt;
+    mapping(address spender => uint256) public resumeAt;
+    mapping(address spender => uint256) private _tripOrigin;
+
+    /// @dev Set for the duration of a revoke loop, so a hostile token cannot reshape the list mid-loop.
+    bool transient _revoking;
 
     constructor(IPayable proxy, address reactive) payable AbstractCallback(proxy, reactive) {
         SHIELD = new CanaryShield(address(this));
@@ -53,6 +68,7 @@ contract CanaryHub is AbstractCallback {
     /// @notice Enroll msg.sender's approval of `spender` on `token`. Idempotent.
     /// @dev The caller must already be delegated to SHIELD.
     function enroll(address token, address spender) external {
+        if (_revoking) revert Busy();
         if (!isShielded(msg.sender)) revert NotDelegated();
         if (token.code.length == 0) revert NotAContract();
         bytes32 k = _key(msg.sender, token, spender);
@@ -87,25 +103,18 @@ contract CanaryHub is AbstractCallback {
         uint256 originTxHash,
         uint256 originBlock
     ) external onlyServiceProvider onlyCallbackSender(reactive) {
-        Enrollment[] storage list = _enrolled[spender];
-        uint256 n = list.length;
         emit Tripped(spender, reason, originChainId, originTxHash, originBlock);
-        for (uint256 i; i < n; ++i) {
-            if (gasleft() < GAS_PER_ENTRY) {
-                emit Truncated(spender, i);
-                break;
-            }
-            Enrollment memory e = list[i];
-            if (!isShielded(e.user)) continue;
-            // Skip unless the token answers allowance() with a full word above zero. A failing or short
-            // answer is not an ERC-20 we can safely zero (an ERC-721 shares approve's selector).
-            if (_allowance(e.token, e.user, spender) == 0) continue;
-            try CanaryShield(payable(e.user)).revoke{gas: REVOKE_GAS}(e.token, spender) {
-                emit Revoked(e.user, e.token, spender, originTxHash);
-            } catch {
-                emit RevokeFailed(e.user, e.token, spender);
-            }
-        }
+        trippedAt[spender] = block.timestamp;
+        _tripOrigin[spender] = originTxHash;
+        _revokeFrom(spender, 0, originTxHash);
+    }
+
+    /// @notice Anyone may finish a revoke that stopped early for gas, within RESUME_WINDOW of the trip.
+    function resume(address spender) external {
+        uint256 at = resumeAt[spender];
+        if (at == 0 || _revoking || block.timestamp > trippedAt[spender] + RESUME_WINDOW) revert NotResumable();
+        emit Resumed(spender, at - 1);
+        _revokeFrom(spender, at - 1, _tripOrigin[spender]);
     }
 
     /// @notice Pays any callback debt owed to the callback proxy from this contract's ETH.
@@ -140,7 +149,36 @@ contract CanaryHub is AbstractCallback {
         }
     }
 
+    function _revokeFrom(address spender, uint256 start, uint256 originTxHash) private {
+        _revoking = true;
+        resumeAt[spender] = 0;
+        Enrollment[] storage list = _enrolled[spender];
+        uint256 n = list.length;
+        for (uint256 i = start; i < n; ++i) {
+            if (gasleft() < GAS_PER_ENTRY) {
+                resumeAt[spender] = i + 1;
+                emit Truncated(spender, i);
+                break;
+            }
+            Enrollment memory e = list[i];
+            if (!isShielded(e.user)) continue;
+            // Skip unless the token answers allowance() with a full word above zero. A failing or short
+            // answer is not an ERC-20 we can safely zero (an ERC-721 shares approve's selector).
+            if (_allowance(e.token, e.user, spender) == 0) continue;
+            try CanaryShield(payable(e.user)).revoke{gas: REVOKE_GAS}(e.token, spender) {
+                emit Revoked(e.user, e.token, spender, originTxHash);
+            } catch {
+                emit RevokeFailed(e.user, e.token, spender);
+            }
+        }
+        _revoking = false;
+    }
+
     function _remove(address user, address token, address spender) private {
+        // Removal swaps entries around, so it waits until no revoke is running or pending for this spender.
+        if (_revoking || (resumeAt[spender] != 0 && block.timestamp <= trippedAt[spender] + RESUME_WINDOW)) {
+            revert Busy();
+        }
         bytes32 k = _key(user, token, spender);
         uint256 idx = _index[k];
         if (idx == 0) return;

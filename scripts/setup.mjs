@@ -6,11 +6,11 @@
 // Safe to re-run: every step checks state first.
 import { maxUint256, parseEther, parseUnits } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
-import { abi, demoKeys, loadDeployments, pub, wallet } from './lib.mjs';
+import { abi, demoKeys, loadDeployments, pub, wallet, RACE_VICTIMS } from './lib.mjs';
 
 const keys = demoKeys();
 const d = loadDeployments();
-const GAS_TOPUP = parseEther(process.env.GAS_TOPUP_ETH ?? '0.0005');
+const GAS_TOPUP = parseEther(process.env.GAS_TOPUP_ETH ?? '0.0001');
 const USER_TUSD = parseUnits('1000', 6);
 const CANARY_TUSD = parseUnits('5000', 6);
 
@@ -68,10 +68,12 @@ for (const chainName of ['base', 'unichain']) {
   console.log(`\n== ${chainName} ==`);
   const publicClient = pub(chainName);
   const deployer = wallet(chainName, keys.deployer);
-  for (const name of ['alice', 'bob', 'canary', 'attacker']) {
+  // The race benchmark needs extra victims on Base only. Run `npm run wallets` again to create them.
+  const users = chainName === 'base' ? RACE_VICTIMS.filter((n) => keys[n]) : ['alice', 'bob'];
+  for (const name of [...users, 'canary', 'attacker']) {
     await fund(name, publicClient, deployer, privateKeyToAccount(keys[name]).address);
   }
-  for (const name of ['alice', 'bob']) await prepareUser(chainName, name, keys[name], d[chainName]);
+  for (const name of users) await prepareUser(chainName, name, keys[name], d[chainName]);
   if (chainName === 'base') await prepareCanary(chainName, d[chainName]);
 }
 console.log('\nSetup complete.');

@@ -92,6 +92,31 @@ contract ShortReturnToken {
     }
 }
 
+/// @dev approve() tries to reshape the hub's list mid-revoke by pruning another entry.
+contract PruningToken {
+    CanaryHub hub;
+    address spender;
+    uint256 idx;
+
+    constructor(CanaryHub h, address s) {
+        hub = h;
+        spender = s;
+    }
+
+    function setIdx(uint256 i) external {
+        idx = i;
+    }
+
+    function allowance(address, address) external pure returns (uint256) {
+        return 1;
+    }
+
+    function approve(address, uint256) external returns (bool) {
+        hub.prune(spender, idx);
+        return true;
+    }
+}
+
 contract CanaryTest is Test {
     address constant SYS = 0x8888888888888888888888888888888888888888;
     address constant PROXY = address(0xB0B0B0B0);
@@ -447,6 +472,92 @@ contract CanaryTest is Test {
         assertTrue(hub.isEnrolled(userB, address(token), address(router)));
         vm.expectRevert(CanaryHub.StillShielded.selector);
         hub.prune(address(router), 0);
+    }
+
+    function test_tokenCannotPruneDuringRevoke() public {
+        bytes memory d = abi.encodePacked(hex"ef0100", address(shield));
+        address ghost = makeAddr("ghost");
+        vm.etch(ghost, d);
+        vm.prank(ghost);
+        hub.enroll(address(token), address(router)); // index 0, will stop being delegated
+        PruningToken pt = new PruningToken(hub, address(router));
+        uint256 pkEvil = 0xE11;
+        address evil = vm.addr(pkEvil);
+        vm.signAndAttachDelegation(address(shield), pkEvil);
+        vm.prank(evil);
+        hub.enroll(address(pt), address(router)); // index 1, prunes index 0 from inside approve()
+        _protect(PK_A);
+        _protect(PK_B);
+        vm.etch(ghost, bytes(""));
+        pt.setIdx(0);
+
+        _react(_drainLog());
+        assertTrue(_deliver(0, address(reactive)), "callback must not revert");
+        assertEq(token.allowance(userA, address(router)), 0);
+        assertEq(token.allowance(userB, address(router)), 0);
+        assertEq(hub.enrolledCount(address(router)), 4, "list unchanged during the revoke");
+    }
+
+    function test_resumeFinishesATruncatedRevoke() public {
+        GasBurnerToken burner = new GasBurnerToken();
+        for (uint256 i; i < 25; ++i) {
+            uint256 pk = 0x2000 + i;
+            vm.signAndAttachDelegation(address(shield), pk);
+            vm.prank(vm.addr(pk));
+            hub.enroll(address(burner), address(router));
+        }
+        _protect(PK_A); // honest user enrolled after the junk
+
+        _react(_drainLog());
+        MockSystem.Cb memory cb = MockSystem(payable(SYS)).cbAt(0);
+        bytes memory p = cb.payload;
+        address r = address(reactive);
+        assembly {
+            mstore(add(p, 36), r)
+        }
+        vm.prank(PROXY);
+        (bool ok,) = address(hub).call{gas: cb.gasLimit}(p);
+        assertTrue(ok);
+        assertGt(hub.resumeAt(address(router)), 0, "loop was truncated");
+        assertEq(token.allowance(userA, address(router)), type(uint256).max);
+
+        vm.expectRevert(CanaryHub.Busy.selector);
+        vm.prank(userA);
+        hub.unenroll(address(token), address(router));
+
+        vm.prank(attacker); // anyone may finish the job
+        hub.resume(address(router));
+        assertEq(token.allowance(userA, address(router)), 0);
+        assertEq(hub.resumeAt(address(router)), 0);
+
+        vm.expectRevert(CanaryHub.NotResumable.selector);
+        hub.resume(address(router));
+    }
+
+    function test_resumeExpiresAfterWindow() public {
+        GasBurnerToken burner = new GasBurnerToken();
+        for (uint256 i; i < 25; ++i) {
+            uint256 pk = 0x3000 + i;
+            vm.signAndAttachDelegation(address(shield), pk);
+            vm.prank(vm.addr(pk));
+            hub.enroll(address(burner), address(router));
+        }
+        _protect(PK_A);
+        _react(_drainLog());
+        MockSystem.Cb memory cb = MockSystem(payable(SYS)).cbAt(0);
+        bytes memory p = cb.payload;
+        address r = address(reactive);
+        assembly {
+            mstore(add(p, 36), r)
+        }
+        vm.prank(PROXY);
+        (bool ok,) = address(hub).call{gas: cb.gasLimit}(p);
+        assertTrue(ok);
+        vm.warp(block.timestamp + hub.RESUME_WINDOW() + 1);
+        vm.expectRevert(CanaryHub.NotResumable.selector);
+        hub.resume(address(router));
+        vm.prank(userA); // and the list is free again
+        hub.unenroll(address(token), address(router));
     }
 
     // ---------- shield / enrollment ----------

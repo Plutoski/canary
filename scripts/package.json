@@ -6,7 +6,8 @@
     "wallets": "node wallets.mjs",
     "setup": "node setup.mjs",
     "demo": "node demo.mjs",
-    "check": "node --check lib.mjs && node --check wallets.mjs && node --check setup.mjs && node --check demo.mjs"
+    "bench": "node bench.mjs all 20",
+    "check": "node --check lib.mjs && node --check wallets.mjs && node --check setup.mjs && node --check demo.mjs && node --check bench.mjs"
   },
   "dependencies": {
     "dotenv": "^16.4.5",

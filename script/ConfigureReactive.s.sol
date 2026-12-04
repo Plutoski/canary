@@ -9,11 +9,12 @@ import {CanaryReactive} from "../src/CanaryReactive.sol";
 contract ConfigureReactive is Script {
     uint256 constant BASE = 84532;
     uint256 constant UNI = 1301;
-    uint256 constant PID = 1;
     uint256 constant UPGRADED = uint256(keccak256("Upgraded(address)"));
 
     function run() external {
         CanaryReactive r = CanaryReactive(payable(vm.envAddress("REACTIVE")));
+        // A reused reactive contract keeps its old targets, so each new set of hubs gets a fresh protocol id.
+        uint256 PID = vm.envOr("PID", uint256(1));
         address hubBase = vm.envAddress("HUB_BASE");
         address hubUni = vm.envAddress("HUB_UNI");
         address routerBase = vm.envAddress("ROUTER_BASE");

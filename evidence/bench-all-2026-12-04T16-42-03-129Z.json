@@ -1,0 +1,920 @@
+{
+  "probes": {
+    "transactions": 20,
+    "trips": 0,
+    "stillArmed": true,
+    "done": [
+      {
+        "label": "mint to the canary",
+        "tx": "0x56ab7ab38055ecef3d34a79a0dcfb12f9f986769ee9250a2711218146b0f90cf",
+        "status": "success"
+      },
+      {
+        "label": "alice pays the canary",
+        "tx": "0x2ea703064205a7debcaa052c8c7987ea311170187c8b95c15ff825d8a00acc3f",
+        "status": "success"
+      },
+      {
+        "label": "zero-value transferFrom out of the canary",
+        "tx": "0xaf090e232e67f6423b38502d4629754534d820d212febc998c406b6e40b5cd10",
+        "status": "success"
+      },
+      {
+        "label": "alice uses the router normally (deposit)",
+        "tx": "0x6402efa7d35608846af6caa67d479e971f7752a5ae29470d6c1ae46454dd4524",
+        "status": "success"
+      },
+      {
+        "label": "bob pays alice",
+        "tx": "0x22375c9fc35a59fbbeb559b0a86dad72753cc0524aece50541ab16d4ebfb791e",
+        "status": "success"
+      },
+      {
+        "label": "mint to the canary",
+        "tx": "0xf636aad2c6e7b5a56ba98429f3d9c8632065d45e4739eb3132a0f2ef2797866c",
+        "status": "success"
+      },
+      {
+        "label": "alice pays the canary",
+        "tx": "0xb783b9e295576e6bde3b0538226ab1deb503348692813a59d435d29dddffaddc",
+        "status": "success"
+      },
+      {
+        "label": "zero-value transferFrom out of the canary",
+        "tx": "0x379eb9a06e93c6d587d8e4b8708e6771670acf417b905b4bb0656b1d7a3ffe12",
+        "status": "success"
+      },
+      {
+        "label": "alice uses the router normally (deposit)",
+        "tx": "0xb6baa8328103fd9460124924fd8476c9650a70c1ae70de4cc26f1a0bf7cc84d1",
+        "status": "success"
+      },
+      {
+        "label": "bob pays alice",
+        "tx": "0x30053da4c3d42d1d8ce50db64c1f119aabc28d109c211c9a051717bd057d5efa",
+        "status": "success"
+      },
+      {
+        "label": "mint to the canary",
+        "tx": "0xbc045fc3e7ff2f199310ac14cfc68b4647607029b53be4b43bde689182e6f5d5",
+        "status": "success"
+      },
+      {
+        "label": "alice pays the canary",
+        "tx": "0x3165c2d5e9df0c1ca4f8fbd4aa101d2245b8980a51f7071e914ea1deece09ef3",
+        "status": "success"
+      },
+      {
+        "label": "zero-value transferFrom out of the canary",
+        "tx": "0xabe2f8f04256fadc947881db2d0159a93edd04a23ebc7cd3b80e281fa5bec5d3",
+        "status": "success"
+      },
+      {
+        "label": "alice uses the router normally (deposit)",
+        "tx": "0x57d8efa1329eaf727475b544f377ee5862ef26441abd1fcd424062ebf3f212a0",
+        "status": "success"
+      },
+      {
+        "label": "bob pays alice",
+        "tx": "0x8f23f29f7cf9bb659ac6cbe2280cc6f1f19f678145ef9a815070dfca0ed305cc",
+        "status": "success"
+      },
+      {
+        "label": "mint to the canary",
+        "tx": "0x840ec0a38129d6257489383a1364dd6e70b5132e18510ef8066d516c30f37d16",
+        "status": "success"
+      },
+      {
+        "label": "alice pays the canary",
+        "tx": "0x599c95f57df22340a41a4c805fd6f85f17a5a00019e8459c4f46a9c1ae96f2fb",
+        "status": "success"
+      },
+      {
+        "label": "zero-value transferFrom out of the canary",
+        "tx": "0xfc5f7deff5e4edf064fb953182632c5801cbdbf1135e483bfb346a233922ffc4",
+        "status": "success"
+      },
+      {
+        "label": "alice uses the router normally (deposit)",
+        "tx": "0x354c59604a5df59bbc5fffc9f9fa373c7da585b2f5bf3eac21568ac779868bc9",
+        "status": "success"
+      },
+      {
+        "label": "bob pays alice",
+        "tx": "0xeabb3ab888abb6a0b4c460b6c99384a6176817b24a1b839f27932c598b439f6c",
+        "status": "success"
+      }
+    ]
+  },
+  "latency": {
+    "summary": {
+      "runs": 20,
+      "revoked": {
+        "base": 20,
+        "unichain": 20
+      },
+      "baseBlockMsEstimate": 200,
+      "base": {
+        "blockMs": {
+          "median": 1200,
+          "p95": 2600
+        },
+        "wallclockMs": {
+          "median": 1210,
+          "p95": 3006
+        }
+      },
+      "unichain": {
+        "blockSeconds": {
+          "median": 2,
+          "p95": 3
+        },
+        "wallclockMs": {
+          "median": 3707,
+          "p95": 4336
+        }
+      },
+      "lasnaSecondsAfterOrigin": {
+        "median": -1
+      }
+    },
+    "runs": [
+      {
+        "run": 1,
+        "origin": {
+          "tx": "0x281a132d12815c01860457c496862516780d21f761245861f0535bd72fa0673b",
+          "block": 67400773,
+          "timestamp": 1796402023
+        },
+        "lasna": {
+          "tx": "0x8c1dc7ffe10a49621c8e4a015a3578c5f9ca2048007711eac5015416f9809db2",
+          "block": 9946837,
+          "timestamp": 1796402022,
+          "secondsAfterOrigin": -1
+        },
+        "base": {
+          "tx": "0x45e5d4eef30b9aef42e9559da0dda27878acfc6b940589550040e089ba8173d9",
+          "block": 67400777,
+          "timestamp": 1796402024,
+          "usersRevoked": 2,
+          "wallclockMs": 1190,
+          "blockSeconds": 1,
+          "blocksAfterOrigin": 4,
+          "blockMs": 800
+        },
+        "unichain": {
+          "tx": "0xbab682c9823eaf3c031ecbb1777b671fd77402aec28f04393b4ae43af6f1c50b",
+          "block": 69549597,
+          "timestamp": 1796402025,
+          "usersRevoked": 2,
+          "wallclockMs": 3602,
+          "blockSeconds": 2
+        }
+      },
+      {
+        "run": 2,
+        "origin": {
+          "tx": "0xb07e9347132ca50c5e794ef94cd64ef857b15121bf720bd5fd116e9d315a4493",
+          "block": 67400885,
+          "timestamp": 1796402045
+        },
+        "lasna": {
+          "tx": "0x07f64efc39933fec4a2edf56e6bb30517da7f803afc3e54c7a4abc35778493e1",
+          "block": 9946859,
+          "timestamp": 1796402045,
+          "secondsAfterOrigin": 0
+        },
+        "base": {
+          "tx": "0x3cbcd3cc8c864ccecadd59097fca0f49aac3a141a2cbdfe0093e086112de5fb4",
+          "block": 67400892,
+          "timestamp": 1796402047,
+          "usersRevoked": 2,
+          "wallclockMs": 1784,
+          "blockSeconds": 2,
+          "blocksAfterOrigin": 7,
+          "blockMs": 1400
+        },
+        "unichain": {
+          "tx": "0x27357bf398a8bba427492eea15e95dc0f788e6d17fdec90b07f4c48dcb7231ca",
+          "block": 69549620,
+          "timestamp": 1796402048,
+          "usersRevoked": 2,
+          "wallclockMs": 4181,
+          "blockSeconds": 3
+        }
+      },
+      {
+        "run": 3,
+        "origin": {
+          "tx": "0x613fbf9eb0b270998596718a8302f079272471cea8db958e5f455f8d62aa28be",
+          "block": 67400996,
+          "timestamp": 1796402068
+        },
+        "lasna": {
+          "tx": "0x40d6a4c447e8bf336cd5132ebf8ae8881a9f66d4e4304e56b82f3e323577e1f9",
+          "block": 9946880,
+          "timestamp": 1796402067,
+          "secondsAfterOrigin": -1
+        },
+        "base": {
+          "tx": "0x8e26d716e87eea1c4a0967b049c630dde5ee3300b6b5aa6a441e312c36cd9cc5",
+          "block": 67401001,
+          "timestamp": 1796402069,
+          "usersRevoked": 2,
+          "wallclockMs": 1112,
+          "blockSeconds": 1,
+          "blocksAfterOrigin": 5,
+          "blockMs": 1000
+        },
+        "unichain": {
+          "tx": "0xa6d313fd6c2508c655aafd223ec77891ece2a826da366feb68c28ef64dba315c",
+          "block": 69549642,
+          "timestamp": 1796402070,
+          "usersRevoked": 2,
+          "wallclockMs": 4224,
+          "blockSeconds": 2
+        }
+      },
+      {
+        "run": 4,
+        "origin": {
+          "tx": "0x82467c076db2b01489ca04c3340632c081f52da878f675c3dd259ba92ea94e00",
+          "block": 67401106,
+          "timestamp": 1796402090
+        },
+        "lasna": {
+          "tx": "0x3662ff09753efbf1baa55a6d44f4da3ca3a1ef8c81f4a1f0e8671032881c1245",
+          "block": 9946901,
+          "timestamp": 1796402089,
+          "secondsAfterOrigin": -1
+        },
+        "base": {
+          "tx": "0x0bbe43ac38f6b60f4ed3abd6001582547ccb229e73f21c1334dd750431566af4",
+          "block": 67401111,
+          "timestamp": 1796402091,
+          "usersRevoked": 2,
+          "wallclockMs": 1159,
+          "blockSeconds": 1,
+          "blocksAfterOrigin": 5,
+          "blockMs": 1000
+        },
+        "unichain": {
+          "tx": "0xe138f49538b6a790270788a1e1b83c0b9a15a2a212037dede2d8240391b1d604",
+          "block": 69549664,
+          "timestamp": 1796402092,
+          "usersRevoked": 2,
+          "wallclockMs": 3640,
+          "blockSeconds": 2
+        }
+      },
+      {
+        "run": 5,
+        "origin": {
+          "tx": "0x4df18342afc46d482e63b6fc036e6b4430ba680cd1c21c71f439834016998374",
+          "block": 67401225,
+          "timestamp": 1796402113
+        },
+        "lasna": {
+          "tx": "0x5c8ba26b4125e0db25a33ec9447364324090a2636144e186dd8f76e5523251eb",
+          "block": 9946924,
+          "timestamp": 1796402113,
+          "secondsAfterOrigin": 0
+        },
+        "base": {
+          "tx": "0x0a16301a653cbb6ef7c3b349fe1efbaa4f7bf3c5786d651f620689d34a09f2dd",
+          "block": 67401231,
+          "timestamp": 1796402115,
+          "usersRevoked": 2,
+          "wallclockMs": 1222,
+          "blockSeconds": 2,
+          "blocksAfterOrigin": 6,
+          "blockMs": 1200
+        },
+        "unichain": {
+          "tx": "0x0bbc04e85b9c372c77919fce9b1609cc42543b103a003d8d078adc58d68bc6d0",
+          "block": 69549688,
+          "timestamp": 1796402116,
+          "usersRevoked": 2,
+          "wallclockMs": 3707,
+          "blockSeconds": 3
+        }
+      },
+      {
+        "run": 6,
+        "origin": {
+          "tx": "0x6cf1ebcf87ee986934f857f1a93977df9a37db2a7a461fe6687034dc6a47d2ed",
+          "block": 67401337,
+          "timestamp": 1796402136
+        },
+        "lasna": {
+          "tx": "0x3a31f917eba172712e27e8407f1b46358e13ab2aa198fd43426dad9ca5fa0619",
+          "block": 9946945,
+          "timestamp": 1796402135,
+          "secondsAfterOrigin": -1
+        },
+        "base": {
+          "tx": "0x937daf39ce9da1f0e6e82a9aa5552cd625336f718b0fbcdbe00535bb7c613bc6",
+          "block": 67401344,
+          "timestamp": 1796402137,
+          "usersRevoked": 2,
+          "wallclockMs": 1756,
+          "blockSeconds": 1,
+          "blocksAfterOrigin": 7,
+          "blockMs": 1400
+        },
+        "unichain": {
+          "tx": "0xd4d9d0d232a6c708c11658f8367bc9003171f061596f7d67e372920b27022625",
+          "block": 69549710,
+          "timestamp": 1796402138,
+          "usersRevoked": 2,
+          "wallclockMs": 3195,
+          "blockSeconds": 2
+        }
+      },
+      {
+        "run": 7,
+        "origin": {
+          "tx": "0x817d19d9c7708fc188808bd3401ace2aff52f4a0a9a199ad519b14857abbfcae",
+          "block": 67401443,
+          "timestamp": 1796402157
+        },
+        "lasna": {
+          "tx": "0xdfb33ffe7f06038d39de3bb8c34e7efc4d6d3b1e0155acb2b497969eb53d8968",
+          "block": 9946965,
+          "timestamp": 1796402156,
+          "secondsAfterOrigin": -1
+        },
+        "base": {
+          "tx": "0xf26cb5a74f93094c79e459b6147e48b946897341036c10e0bda7cbf87c1103ae",
+          "block": 67401449,
+          "timestamp": 1796402158,
+          "usersRevoked": 2,
+          "wallclockMs": 1132,
+          "blockSeconds": 1,
+          "blocksAfterOrigin": 6,
+          "blockMs": 1200
+        },
+        "unichain": {
+          "tx": "0xac14ff0324f98ad3a11e736b6c32c520d1553f4c1f49d02b29488f2d4f4c5c19",
+          "block": 69549731,
+          "timestamp": 1796402159,
+          "usersRevoked": 2,
+          "wallclockMs": 3499,
+          "blockSeconds": 2
+        }
+      },
+      {
+        "run": 8,
+        "origin": {
+          "tx": "0x0a95cc40c1cb9c0460292d442ad50b8fbc805346262fffa574cae7f03f667566",
+          "block": 67401553,
+          "timestamp": 1796402179
+        },
+        "lasna": {
+          "tx": "0xf425e3eecb13ecb09871a35c3f2bfb938800e79bb79bf55df7f4ab30c8ee7faa",
+          "block": 9946986,
+          "timestamp": 1796402179,
+          "secondsAfterOrigin": 0
+        },
+        "base": {
+          "tx": "0x98b83664d37f46b19db07f5085876bb350cc657b7ce9982a251723bc2f6aabc5",
+          "block": 67401561,
+          "timestamp": 1796402181,
+          "usersRevoked": 2,
+          "wallclockMs": 1809,
+          "blockSeconds": 2,
+          "blocksAfterOrigin": 8,
+          "blockMs": 1600
+        },
+        "unichain": {
+          "tx": "0x2c11986581d371fa4fddf4fc2d9cb8088326f1127e6884f069881a2372351102",
+          "block": 69549754,
+          "timestamp": 1796402182,
+          "usersRevoked": 2,
+          "wallclockMs": 3886,
+          "blockSeconds": 3
+        }
+      },
+      {
+        "run": 9,
+        "origin": {
+          "tx": "0x193132f6be2bc7af3fa5b3443b202d14c85e24861ff82980ef1059e182d662f8",
+          "block": 67401663,
+          "timestamp": 1796402201
+        },
+        "lasna": {
+          "tx": "0xe7228e56ea803a70068715053dc024a26697e960ebe539ce0850c0a0e36fb2df",
+          "block": 9947006,
+          "timestamp": 1796402200,
+          "secondsAfterOrigin": -1
+        },
+        "base": {
+          "tx": "0x441c13417900670c72c8131a806759f6dfb56d05d9ca4422495684a79afaff14",
+          "block": 67401686,
+          "timestamp": 1796402206,
+          "usersRevoked": 2,
+          "wallclockMs": 4585,
+          "blockSeconds": 5,
+          "blocksAfterOrigin": 23,
+          "blockMs": 4600
+        },
+        "unichain": {
+          "tx": "0x73051a2bcb151d4e82feb5b1cc62a50eaefb2ce8182daf3ff1fdf0cfca509858",
+          "block": 69549775,
+          "timestamp": 1796402203,
+          "usersRevoked": 2,
+          "wallclockMs": 3786,
+          "blockSeconds": 2
+        }
+      },
+      {
+        "run": 10,
+        "origin": {
+          "tx": "0xd77d860301b2d8822f9c8ffe734a776206d094c3850473f4d6c6798447a4c0ab",
+          "block": 67401773,
+          "timestamp": 1796402223
+        },
+        "lasna": {
+          "tx": "0x48ea6b1cb32cfbca32d1971a4a8226e25384d44c273da17c3dd3f7e5415f9981",
+          "block": 9947027,
+          "timestamp": 1796402223,
+          "secondsAfterOrigin": 0
+        },
+        "base": {
+          "tx": "0x521bf13675b935ebe2bf026e80d015cf0f363d198db6029c319bff46e62001dc",
+          "block": 67401780,
+          "timestamp": 1796402224,
+          "usersRevoked": 2,
+          "wallclockMs": 1742,
+          "blockSeconds": 1,
+          "blocksAfterOrigin": 7,
+          "blockMs": 1400
+        },
+        "unichain": {
+          "tx": "0xf1f8772b6b91876c01749dc4886ee117d6a6dc7610b0e1205c1430d22815ccca",
+          "block": 69549798,
+          "timestamp": 1796402226,
+          "usersRevoked": 2,
+          "wallclockMs": 4167,
+          "blockSeconds": 3
+        }
+      },
+      {
+        "run": 11,
+        "origin": {
+          "tx": "0xe03ecdd7fdc737253b4a512149dfa46c2d1b546746b6c3da30b8c89d0d6bec1f",
+          "block": 67401885,
+          "timestamp": 1796402245
+        },
+        "lasna": {
+          "tx": "0x3bf0bb63957a64bd2dba4292f84670d3d7e1cc0259a5b08819105818d3a7ca14",
+          "block": 9947047,
+          "timestamp": 1796402244,
+          "secondsAfterOrigin": -1
+        },
+        "base": {
+          "tx": "0x7a103a8a6a567d3a0d53c415aa7fd74907e11fafd76a87fbef86ab39817ecbde",
+          "block": 67401889,
+          "timestamp": 1796402246,
+          "usersRevoked": 2,
+          "wallclockMs": 1135,
+          "blockSeconds": 1,
+          "blocksAfterOrigin": 4,
+          "blockMs": 800
+        },
+        "unichain": {
+          "tx": "0x8e55863808031d7e56d12284e458387a3b80db5fadf558ac8f7ccf76a96533d3",
+          "block": 69549819,
+          "timestamp": 1796402247,
+          "usersRevoked": 2,
+          "wallclockMs": 2851,
+          "blockSeconds": 2
+        }
+      },
+      {
+        "run": 12,
+        "origin": {
+          "tx": "0x0c9717528b25b65146d8a058c19d2a1a90f7f7e5348e8a4fef6ce915eaa6772b",
+          "block": 67401985,
+          "timestamp": 1796402265
+        },
+        "lasna": {
+          "tx": "0x7f8be3439664f773896f5102ef2b0e2a53626fb08b8c1c3ea9f3c48e5c986b26",
+          "block": 9947063,
+          "timestamp": 1796402265,
+          "secondsAfterOrigin": 0
+        },
+        "base": {
+          "tx": "0x91db51e9b4f0c649baefc9148123a95dde69eb6dfd5c863c0e3290b99002d0d5",
+          "block": 67401991,
+          "timestamp": 1796402267,
+          "usersRevoked": 2,
+          "wallclockMs": 515,
+          "blockSeconds": 2,
+          "blocksAfterOrigin": 6,
+          "blockMs": 1200
+        },
+        "unichain": {
+          "tx": "0x4a1ea17c9a50c3602149ae0985cf75ca1647fc6e3b7811943dc3e8d8891bc2b8",
+          "block": 69549840,
+          "timestamp": 1796402268,
+          "usersRevoked": 2,
+          "wallclockMs": 2927,
+          "blockSeconds": 3
+        }
+      },
+      {
+        "run": 13,
+        "origin": {
+          "tx": "0x745d39d1ec8484ff8d686f202c5ce49ee2a46642f33cf36b4e01274a359c2705",
+          "block": 67402091,
+          "timestamp": 1796402287
+        },
+        "lasna": {
+          "tx": "0x294f369e5757dd498e09a0b0f13e1ab19d1a98ace87952f0a9064426567e0610",
+          "block": 9947081,
+          "timestamp": 1796402286,
+          "secondsAfterOrigin": -1
+        },
+        "base": {
+          "tx": "0xcfbe3f19afadffa51f60bc33510bf9e0c0d67fca247431b869000df2292df94f",
+          "block": 67402104,
+          "timestamp": 1796402289,
+          "usersRevoked": 2,
+          "wallclockMs": 3006,
+          "blockSeconds": 2,
+          "blocksAfterOrigin": 13,
+          "blockMs": 2600
+        },
+        "unichain": {
+          "tx": "0xe81210369840cd7477e39a6f1fab2f44b7b9722b19ac6a0ef33ef645d5d18f52",
+          "block": 69549862,
+          "timestamp": 1796402290,
+          "usersRevoked": 2,
+          "wallclockMs": 4336,
+          "blockSeconds": 3
+        }
+      },
+      {
+        "run": 14,
+        "origin": {
+          "tx": "0xd70c125b96036750170753496c39d2af531d12284b68470598035f2cbd000511",
+          "block": 67402201,
+          "timestamp": 1796402309
+        },
+        "lasna": {
+          "tx": "0xddfbfc22ecba8b0f0eb2ab91c4232bea56d30fda6c4cb1b7df55caab4c6a44b8",
+          "block": 9947100,
+          "timestamp": 1796402308,
+          "secondsAfterOrigin": -1
+        },
+        "base": {
+          "tx": "0x0311744ab080d6345f5c6b114425e6f8e4cf03e770e8efa0662d41a0b97f62a1",
+          "block": 67402209,
+          "timestamp": 1796402310,
+          "usersRevoked": 2,
+          "wallclockMs": 1747,
+          "blockSeconds": 1,
+          "blocksAfterOrigin": 8,
+          "blockMs": 1600
+        },
+        "unichain": {
+          "tx": "0x44aa91bebdb5582ecfccdc49ea91725adf54394cf24ab8dccad39da72af74f0c",
+          "block": 69549883,
+          "timestamp": 1796402311,
+          "usersRevoked": 2,
+          "wallclockMs": 3872,
+          "blockSeconds": 2
+        }
+      },
+      {
+        "run": 15,
+        "origin": {
+          "tx": "0x3edce583044b1ba8ed96fe09392ae9c4899260cd06de68bae2cb10248734d8aa",
+          "block": 67402313,
+          "timestamp": 1796402331
+        },
+        "lasna": {
+          "tx": "0x8daaf3a37c2b5a4dc84500b7ee3c51182186ed163450e9649a16689193424eaf",
+          "block": 9947119,
+          "timestamp": 1796402330,
+          "secondsAfterOrigin": -1
+        },
+        "base": {
+          "tx": "0x0c75cfb3eb2894f1690266dd1853e7148ce226aeae489dd3940179697d4328f4",
+          "block": 67402317,
+          "timestamp": 1796402332,
+          "usersRevoked": 2,
+          "wallclockMs": 1145,
+          "blockSeconds": 1,
+          "blocksAfterOrigin": 4,
+          "blockMs": 800
+        },
+        "unichain": {
+          "tx": "0xdf9a8c54f331c522b19d104504300ffd376e3c1e081805af5e100f18b349e97a",
+          "block": 69549905,
+          "timestamp": 1796402333,
+          "usersRevoked": 2,
+          "wallclockMs": 2910,
+          "blockSeconds": 2
+        }
+      },
+      {
+        "run": 16,
+        "origin": {
+          "tx": "0xf1ecb6e2ba571208e1608c3814458ad4ec879b3127955995471b607314076072",
+          "block": 67402419,
+          "timestamp": 1796402352
+        },
+        "lasna": {
+          "tx": "0x016c0f4778fad3e2060c4d144c609b4e08e30b6b5f243bd851ddcec6ace0d5b4",
+          "block": 9947138,
+          "timestamp": 1796402351,
+          "secondsAfterOrigin": -1
+        },
+        "base": {
+          "tx": "0x2928dffde31113cfbe8182bd729de12b844371872e1dd421441ebed2bc713650",
+          "block": 67402422,
+          "timestamp": 1796402353,
+          "usersRevoked": 2,
+          "wallclockMs": 506,
+          "blockSeconds": 1,
+          "blocksAfterOrigin": 3,
+          "blockMs": 600
+        },
+        "unichain": {
+          "tx": "0xf678ef07345427d8daf3d908fb9a06152fcead64002e1e2f4dddc00b91827127",
+          "block": 69549926,
+          "timestamp": 1796402354,
+          "usersRevoked": 2,
+          "wallclockMs": 2704,
+          "blockSeconds": 2
+        }
+      },
+      {
+        "run": 17,
+        "origin": {
+          "tx": "0x5ee21cc471b96373d2c113f4ae703ee59a82faa262dea04c0b61884f0e4712c7",
+          "block": 67402527,
+          "timestamp": 1796402374
+        },
+        "lasna": {
+          "tx": "0x0dba3e8ac11c95af5a77498693174e3dfcd54d0d5eac601ea03f9aa28db0efd2",
+          "block": 9947159,
+          "timestamp": 1796402374,
+          "secondsAfterOrigin": 0
+        },
+        "base": {
+          "tx": "0x1c36ed3e57dfca4f8fa23adea75a5c86b7fc31cf8ad22971a7d4760864de272b",
+          "block": 67402535,
+          "timestamp": 1796402375,
+          "usersRevoked": 2,
+          "wallclockMs": 1743,
+          "blockSeconds": 1,
+          "blocksAfterOrigin": 8,
+          "blockMs": 1600
+        },
+        "unichain": {
+          "tx": "0xe623ebd5f5aff41c8631698f84553599154c54135a8896bd69572bdcea43dacf",
+          "block": 69549949,
+          "timestamp": 1796402377,
+          "usersRevoked": 2,
+          "wallclockMs": 4865,
+          "blockSeconds": 3
+        }
+      },
+      {
+        "run": 18,
+        "origin": {
+          "tx": "0xaf3793d1e964b03d9b329f2f52ede868c3211bc7fcbb0b71b5a572dcac8189ea",
+          "block": 67402642,
+          "timestamp": 1796402397
+        },
+        "lasna": {
+          "tx": "0xab329b3c49be0db108a42c3e71493e29979906b8b2141c9693009a9e590e889d",
+          "block": 9947180,
+          "timestamp": 1796402397,
+          "secondsAfterOrigin": 0
+        },
+        "base": {
+          "tx": "0x1ecc738f8e982a62f89e7ce548ed9d526d8b1d5023c75a055a04a01846c990d6",
+          "block": 67402650,
+          "timestamp": 1796402398,
+          "usersRevoked": 2,
+          "wallclockMs": 1796,
+          "blockSeconds": 1,
+          "blocksAfterOrigin": 8,
+          "blockMs": 1600
+        },
+        "unichain": {
+          "tx": "0xc90a631cae41638f4775360ef4a195724c0eb42e4d1a65b133cf94e90fd66e22",
+          "block": 69549971,
+          "timestamp": 1796402399,
+          "usersRevoked": 2,
+          "wallclockMs": 3906,
+          "blockSeconds": 2
+        }
+      },
+      {
+        "run": 19,
+        "origin": {
+          "tx": "0xb941e59e08925feed6ce618b635d9c5fda4d657aff807704ee20605db032dd07",
+          "block": 67402750,
+          "timestamp": 1796402418
+        },
+        "lasna": {
+          "tx": "0x9b481625368ca3fd89482c9dc729f6b7a0fc2774f80f485f97e41b36cd6154f1",
+          "block": 9947199,
+          "timestamp": 1796402418,
+          "secondsAfterOrigin": 0
+        },
+        "base": {
+          "tx": "0x5831fd67281e7958d4e4e14ba8ce58b124e42c4ee65e326f8fc7fdce25493630",
+          "block": 67402756,
+          "timestamp": 1796402420,
+          "usersRevoked": 2,
+          "wallclockMs": 1210,
+          "blockSeconds": 2,
+          "blocksAfterOrigin": 6,
+          "blockMs": 1200
+        },
+        "unichain": {
+          "tx": "0x55015c544939c2ceb99e49e1733378821eae98521910c734de867894df9b0069",
+          "block": 69549993,
+          "timestamp": 1796402421,
+          "usersRevoked": 2,
+          "wallclockMs": 3646,
+          "blockSeconds": 3
+        }
+      },
+      {
+        "run": 20,
+        "origin": {
+          "tx": "0x494d904a3810f5711f829cb9c00953c2d31ff77094b3114035b2fea0d705d668",
+          "block": 67402858,
+          "timestamp": 1796402440
+        },
+        "lasna": {
+          "tx": "0x5542f7563fd7635b05483819734c67e1fe524703b9fa9c7e660e80fbeb23c8e1",
+          "block": 9947218,
+          "timestamp": 1796402439,
+          "secondsAfterOrigin": -1
+        },
+        "base": {
+          "tx": "0xcbcc73e9094e21b38b8c40e5db22732e6466495e839df514570e8456d06a9024",
+          "block": 67402861,
+          "timestamp": 1796402441,
+          "usersRevoked": 2,
+          "wallclockMs": 1138,
+          "blockSeconds": 1,
+          "blocksAfterOrigin": 3,
+          "blockMs": 600
+        },
+        "unichain": {
+          "tx": "0xd30ae7a8db76bd20043fb96ffd31460003a8ed791568edb48d113c5041297534",
+          "block": 69550014,
+          "timestamp": 1796402442,
+          "usersRevoked": 2,
+          "wallclockMs": 3913,
+          "blockSeconds": 2
+        }
+      }
+    ]
+  },
+  "race": {
+    "guarded": {
+      "label": "guarded (Canary armed)",
+      "cadenceMs": 1000,
+      "canaryDrain": {
+        "victim": "canary",
+        "tx": "0x5d4a483904e0b6ebe5fc9b28f4f0c69b8a522577fa475d6a977b11a82da3d490",
+        "status": "success",
+        "block": 67402996
+      },
+      "revokeTx": "0x7f774de08dbf59679e1e539f139bc1498f5a36b7aa55e9b01a6a33bf90715560",
+      "revokeBlock": 67403001,
+      "victims": 8,
+      "drained": 0,
+      "saved": 8,
+      "tUSDLost": 0,
+      "tUSDSaved": 8000,
+      "attempts": [
+        {
+          "victim": "alice",
+          "tx": "0x33c98abaa4a1d7d26554497e55c113dc32deeaad8f353786a7540890e2e2c2d0",
+          "status": "reverted",
+          "block": 67403005
+        },
+        {
+          "victim": "bob",
+          "tx": "0xf8104b4917e706bb368a2729f53a0a6e5e0b4316ae562336f78e1a85aa86cf23",
+          "status": "reverted",
+          "block": 67403014
+        },
+        {
+          "victim": "carol",
+          "tx": "0xee2b7bc7f4528b13e084f8dd64aeb2ddf0741a29d4213646ba9299db513a52fb",
+          "status": "reverted",
+          "block": 67403023
+        },
+        {
+          "victim": "dave",
+          "tx": "0xa1d251767f8d59dda34a6f25094c5e47070a3343f268c1911c8012309d24a96d",
+          "status": "reverted",
+          "block": 67403032
+        },
+        {
+          "victim": "erin",
+          "tx": "0x4487dc805114e1c5daf664e09fec301ce485bc7603f5b62b38ae67ff4059feae",
+          "status": "reverted",
+          "block": 67403041
+        },
+        {
+          "victim": "frank",
+          "tx": "0x706730e5daf007696c54921d911469f7165cf56026a3874542ab464744cfd513",
+          "status": "reverted",
+          "block": 67403051
+        },
+        {
+          "victim": "grace",
+          "tx": "0x931354731b3805e5ee6ba4c9f4749e427ad638ba4fa8aa34383d70b60c671f2a",
+          "status": "reverted",
+          "block": 67403059
+        },
+        {
+          "victim": "heidi",
+          "tx": "0x0cc8f35c1e0c45d1c25b6727bfa9e90b7b0acbf72634784cf15ed522facfd63e",
+          "status": "reverted",
+          "block": 67403069
+        }
+      ]
+    },
+    "unguarded": {
+      "label": "unguarded (alarm already spent)",
+      "cadenceMs": 1000,
+      "canaryDrain": {
+        "victim": "canary",
+        "tx": "0xfd3e91fdff0899bf5ac0edd4710c804ea9fab761caddaf721402ef67554c2918",
+        "status": "success",
+        "block": 67403195
+      },
+      "revokeTx": null,
+      "revokeBlock": null,
+      "victims": 8,
+      "drained": 8,
+      "saved": 0,
+      "tUSDLost": 8000,
+      "tUSDSaved": 0,
+      "attempts": [
+        {
+          "victim": "alice",
+          "tx": "0x3cb279e7e6c62cd00180c0b9ff766043ee297ec5a80e8f56f87e87383059d807",
+          "status": "success",
+          "block": 67403204
+        },
+        {
+          "victim": "bob",
+          "tx": "0x7f9e1ccc30191d5f1d6bc6021ff400bb99c77a45745bc73f944230f60a9425c2",
+          "status": "success",
+          "block": 67403213
+        },
+        {
+          "victim": "carol",
+          "tx": "0x8df144bb16f0e8133479eb293c71f578f5d058ca8915e3c31b8e52c19fa97e52",
+          "status": "success",
+          "block": 67403223
+        },
+        {
+          "victim": "dave",
+          "tx": "0xdfcb6494b2d11dc8b6f188bc99867516e499f78a523cb3cf5dd02f976b4f779c",
+          "status": "success",
+          "block": 67403232
+        },
+        {
+          "victim": "erin",
+          "tx": "0xec379cb550f7bc172c97c880971a2aa327ae5ee168ed5771ac5a0fbe76042609",
+          "status": "success",
+          "block": 67403241
+        },
+        {
+          "victim": "frank",
+          "tx": "0xc58812aece556c643c770874464414228a754a328b9252f764cd35b52f8c129b",
+          "status": "success",
+          "block": 67403250
+        },
+        {
+          "victim": "grace",
+          "tx": "0x251c62a465da5e3103fc56b63806272dce0412e869b9ef78b45744616fcf9734",
+          "status": "success",
+          "block": 67403259
+        },
+        {
+          "victim": "heidi",
+          "tx": "0xfd4b59c524491fa8ca1d01d47534249cf0a5e00bf67af0cb58eb53d200e92375",
+          "status": "success",
+          "block": 67403268
+        }
+      ]
+    }
+  }
+}
